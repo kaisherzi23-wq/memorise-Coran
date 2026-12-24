@@ -128,6 +128,8 @@ body.testing .tr,body.d-hidden .tr,body.d-step .tr{-webkit-text-fill-color:trans
 .banner .go{border:0;background:var(--accent);color:var(--accent-ink);border-radius:9px;padding:9px 12px;font-weight:700;flex:0 0 auto}
 
 /* Barre de lecture */
+.lastbtn{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:96px;z-index:29;display:flex;align-items:center;gap:6px;font:inherit;font-size:.88rem;font-weight:600;color:var(--ink);background:var(--page);border:1px solid var(--gold-soft);border-radius:999px;padding:9px 15px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
+.lastbtn i{font-style:normal;font-size:1rem}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--page);border-top:1px solid var(--gold-soft);padding:8px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(12px,env(safe-area-inset-left,0px));box-shadow:0 -6px 18px rgba(40,28,8,.08)}
 .bar-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:8px}
 .info{flex:1;min-width:0;border:0;background:none;text-align:left;padding:4px 2px}
@@ -573,6 +575,7 @@ textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--li
 <div class="vpop" id="vpop" hidden role="menu"></div>
 <div class="testcard" id="testCard" hidden><div class="testcard-in" id="testIn"></div></div>
 
+<button class="lastbtn" id="lastBtn" hidden aria-label="Aller au dernier verset appris"><i>↓</i> <span></span></button>
 <div class="bar" id="bar">
   <div class="bar-in">
     <button class="info" id="info" aria-label="Ouvrir les réglages"><b id="infoMain">Touche le premier mot du passage</b><small id="infoSub"></small></button>
@@ -1613,7 +1616,20 @@ function refreshProgress(){
   $('dueBadge').hidden=!due; $('dueBadge').textContent=due;
   const sums=LS.get('hk.sum',{}); sums[surah]={pct:c.pct,mv:Object.values(c.vs).filter(x=>x==='m').length,any:Object.values(c.vs).filter(Boolean).length,due,st:verses.map(v=>c.vs[v.n]==='m'?'m':c.vs[v.n]==='l'?'l':'-').join('')}; LS.set('hk.sum',sums); progSnap();
   if(!$('progSheet').hidden) renderProgress(c);
+  paintLastBtn();
 }
+/* ---------- Bouton « dernier verset appris » : évite de faire défiler toute la sourate ---------- */
+function lastLearned(){let n=0;for(const k in numEl){const e=numEl[k];if(e&&e.dataset.st&&+k>n)n=+k}return n}
+function paintLastBtn(){
+  const b=$('lastBtn'); if(!b) return; const n=verses.length?lastLearned():0, el=n?$('a'+n):null;
+  if(!el||!$('ls').hidden){b.hidden=true;return}
+  const r=el.getBoundingClientRect(), barH=$('bar').offsetHeight, above=r.bottom<70;
+  b.hidden=r.bottom>=70&&r.top<=window.innerHeight-barH-20;
+  b.querySelector('i').textContent=above?'↑':'↓'; b.querySelector('span').textContent='Verset '+n;
+  b.setAttribute('aria-label','Aller au verset '+n+', le dernier appris'); b.style.bottom=(barH+12)+'px';
+}
+$('lastBtn').onclick=()=>{const el=$('a'+lastLearned());if(el)el.scrollIntoView({block:'center',behavior:'smooth'})};
+{let lbRaf=0;const lb=()=>{if(lbRaf)return;lbRaf=requestAnimationFrame(()=>{lbRaf=0;paintLastBtn()})};window.addEventListener('scroll',lb,{passive:true});window.addEventListener('resize',lb)}
 function dueText(p){if(p.status!=='mastered')return '';const d=Math.round((p.due-today())/DAY);return d<=0?'À réviser aujourd’hui':(d===1?'Révision demain':'Révision dans '+d+' jours')}
 function surahInfo(id,sums){
   const c=CHAPTERS[id-1], s=sums[id]||{}, man=smanual[id];
@@ -3036,7 +3052,7 @@ document.addEventListener('visibilitychange',()=>{if(!lsRaw('hk.auth',null))retu
 window.addEventListener('online',()=>{if(lsRaw('hk.auth',null))syncNow()});
 
 // ===== Avis des testeurs : message WhatsApp pré-rempli (la personne choisit à qui l'envoyer) =====
-const APP_V='v72';
+const APP_V='v73';
 function deviceInfo(){
   const ua=navigator.userAgent; let d='appareil inconnu';
   const ios=ua.match(/OS (\d+)_(\d+)/), and=ua.match(/Android ([\d.]+)/);
