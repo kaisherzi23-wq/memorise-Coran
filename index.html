@@ -195,6 +195,12 @@ textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--li
 .stat{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
 .stat b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}
 .stat small{color:var(--muted);font-size:.78rem}
+.pc-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0 4px}
+.pc{width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums}
+.pc th{font-weight:600;color:var(--muted);text-align:right;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.pc td{text-align:right;padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.pc th:first-child,.pc td:first-child{text-align:left}
+.pc-line{font-size:.9rem;line-height:1.5;margin:6px 0}
 .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;direction:ltr}
 .grid.marking .cell{border-style:dashed;border-color:var(--gold)}
 .cell{aspect-ratio:1;max-width:100%;border-radius:6px;border:1px solid var(--line);background:var(--bg);font-size:.66rem;display:grid;place-items:center;padding:0;font-variant-numeric:tabular-nums;color:var(--muted)}
@@ -651,6 +657,7 @@ textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--li
       <div class="stat"><b id="stDue">0</b><small>à réviser</small></div>
     </div>
     <div class="meter"><i id="meter"></i></div>
+    <div class="group" id="parcours"></div>
     <div class="group"><span class="lbl">À réviser aujourd’hui</span><div id="dueList"></div></div>
     <div class="group"><span class="lbl" id="gridLbl">Carte des versets</span>
       <div class="opts" style="margin-bottom:10px"><button id="markBtn" aria-pressed="false" style="flex:1 1 100%">Cocher mes versets</button></div>
@@ -729,7 +736,7 @@ textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--li
 const DAY=86400000, INTERVALS=[1,3,7,15,30,60];
 const $=id=>document.getElementById(id);
 const audio=$('audio'), myAudio=new Audio();
-var SYNC_RE=/^hk\.(settings|surah|parts\.\d+|manual\.\d+|smanual|bm\.\d+|sum|days|les\.\d+|reciter|uiMode|progTab|lsAt|lsSpeed2|time|hours|prog|diff|diffh|learnLog|slast|words|wsum|wScope|wLevel|miles)$/;
+var SYNC_RE=/^hk\.(settings|surah|parts\.\d+|manual\.\d+|smanual|bm\.\d+|sum|days|les\.\d+|reciter|uiMode|progTab|lsAt|lsSpeed2|time|hours|prog|diff|diffh|learnLog|vtime|vstart|revLog|slast|words|wsum|wScope|wLevel|miles)$/;
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{const j=JSON.stringify(v);if(localStorage.getItem(k)===j)return;localStorage.setItem(k,j);if(SYNC_RE.test(k))syncMark(k)}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const FALLBACK_RECITERS=[
@@ -1036,6 +1043,7 @@ let statTick=Date.now();
 setInterval(()=>{const now=Date.now(),dt=Math.min(10,(now-statTick)/1000);statTick=now;if(audio.paused)return;
   const t=LS.get('hk.time',{}),k=dayStr(now);t[k]=Math.round(((t[k]||0)+dt)*10)/10;LS.set('hk.time',t);
   const hr=LS.get('hk.hours',{}),h=new Date(now).getHours();hr[h]=Math.round((hr[h]||0)+dt);LS.set('hk.hours',hr);
+  if(run&&run.kind!=='read'){const rg=run.ranges&&run.ranges[run.i];if(rg&&rg.a&&rg.b&&rg.b.v-rg.a.v<=2){const vt=LS.get('hk.vtime',{}),n=rg.b.v-rg.a.v+1;for(let v=rg.a.v;v<=rg.b.v;v++){const q=surah+':'+v;vt[q]=Math.round(((vt[q]||0)+dt/n)*10)/10}LS.set('hk.vtime',vt)}}
   if(!LS.get('hk.prog',{})[k]) progSnap();},5000);
 // versets travaillés en boucle (répétitions) et ratés au test
 function statBump(a,b,idx){
@@ -1043,6 +1051,7 @@ function statBump(a,b,idx){
   if(b.v-a.v>2) return; const d=LS.get('hk.diff',{}), day=dayStr(Date.now());
   for(let v=a.v;v<=b.v;v++){const k=surah+':'+v,x=d[k]=d[k]||[0,0,0,''];while(x.length<4)x.push(x.length===3?'':0);x[idx]++;x[3]=day}
   LS.set('hk.diff',d);
+  if(idx===0){const vs=LS.get('hk.vstart',{});let ch=0;for(let v=a.v;v<=b.v;v++){const k=surah+':'+v;if(!vs[k]){vs[k]=day;ch=1}}if(ch)LS.set('hk.vstart',vs)}
   if(idx===0){const hs=LS.get('hk.diffh',{}),sl=slotOf(new Date().getHours());for(let v=a.v;v<=b.v;v++){const k=surah+':'+v,y=hs[k]=hs[k]||[0,0,0,0];y[sl]++}LS.set('hk.diffh',hs)}
 }
 // dernier jour où une sourate a été travaillée (écoute, boucle, test)
@@ -1253,6 +1262,59 @@ function chartsHTML(who){
     h+='<span class="lbl">'+(el?'Ses':'Mes')+' habitudes</span><div class="st-two"><div><small>Jours de la semaine</small>'+barChart(wd.map(Math.round),{labels:['L','M','M','J','V','S','D'],L:0,W:160,h:90})+'</div>'+
       '<div><small>Heures de la journée</small>'+barChart(hv,{labels:hv.map((_,i)=>i&&i%6===0?i+'h':''),L:0,W:160,h:90})+'</div></div>';
   }
+  return h;
+}
+/* ---------- Mon parcours sur une sourate (données réelles, sans estimation) ---------- */
+const pcDay=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+const pcDur=sec=>{const m=Math.round(sec/60);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
+const pcDec=x=>String(Math.round(x*10)/10).replace('.',',');
+function parcoursHTML(s){
+  const ch=CHAPTERS[s-1], pre=s+':';
+  const lg=LS.get('hk.learnLog',{}), df=LS.get('hk.diff',{}), vt=LS.get('hk.vtime',{}), vs=LS.get('hk.vstart',{}), rl=LS.get('hk.revLog',{}), tm=LS.get('hk.time',{});
+  const L=Object.keys(lg).filter(k=>k.startsWith(pre)).map(k=>Object.assign({v:+k.split(':')[1],k},lg[k])).sort((a,b)=>a.v-b.v);
+  let h='<span class="lbl">Mon parcours sur '+ch.name_simple+'</span>';
+  if(!L.length) return h+'<p class="note">Aucun verset de cette sourate n’a encore été mémorisé en le répétant dans l’app. Ton parcours apparaîtra ici dès le premier.</p>';
+  const words=L.reduce((t,e)=>t+(e.w||0),0);
+  let reps=0; for(const k in df) if(k.startsWith(pre)) reps+=df[k][0]||0;
+  h+='<div class="stats"><div class="stat"><b>'+L.length+'</b><small>verset'+(L.length>1?'s':'')+' mémorisé'+(L.length>1?'s':'')+' avec l’app</small></div><div class="stat"><b>'+words+'</b><small>mots</small></div><div class="stat"><b>'+reps.toLocaleString('fr-FR')+'</b><small>répétitions</small></div></div>';
+  // rythme
+  const first=L.map(e=>e.d).sort()[0], span=Math.max(1,daysSince(first)+1), perW=L.length*7/span;
+  h+='<p class="pc-line">Premier verset validé le <b>'+pcDay(first)+'</b>, il y a '+span+' jour'+(span>1?'s':'')+'. Rythme : <b>'+pcDec(perW)+' verset'+(perW>=2?'s':'')+' par semaine</b>.</p>';
+  // semaine par semaine
+  const t0=new Date(first+'T12:00').getTime(), wk=[];
+  const wOf=d=>Math.floor((new Date(d+'T12:00').getTime()-t0)/(7*DAY));
+  const nW=wOf(dayStr(Date.now()))+1;
+  for(let i=0;i<nW;i++) wk.push({n:0,sec:0});
+  L.forEach(e=>{const i=wOf(e.d);if(wk[i])wk[i].n++});
+  for(const d in tm){const i=wOf(d);if(i>=0&&wk[i])wk[i].sec+=tm[d]}
+  const from=Math.max(0,nW-12);
+  // l'écoute n'est connue que par jour, toutes sourates confondues : on ne l'attribue à cette sourate que si elle fait l'essentiel du travail de la période
+  const allN=Object.values(lg).filter(e=>e.d>=first).length, own=allN?L.length/allN:0, showT=own>=.8;
+  h+='<span class="lbl">Semaine par semaine</span><div class="pc-wrap"><table class="pc"><tr><th>Semaine du</th><th>Versets</th>'+(showT?'<th>Écoute*</th><th>Écoute / verset</th>':'')+'</tr>';
+  for(let i=from;i<nW;i++){const w=wk[i],d=dayStr(t0+i*7*DAY);h+='<tr><td>'+pcDay(d)+'</td><td>'+w.n+'</td>'+(showT?'<td>'+pcDur(w.sec)+'</td><td>'+(w.n?pcDur(w.sec/w.n):'–')+'</td>':'')+'</tr>'}
+  h+='</table></div>'+(showT?'<p class="note">* Écoute réelle de la récitation ces jours-là, révisions et autres sourates comprises ('+Math.round(own*100)+'\u00a0% des versets mémorisés sur la période sont dans cette sourate).</p>':'<p class="note">L’écoute de cette période est partagée avec d’autres sourates : elle n’est pas attribuée ici. Le temps par verset ci-dessous la remplacera au fil des séances.</p>');
+  // plus exigeants / plus faciles
+  const R=L.filter(e=>e.w).map(e=>Object.assign({q:e.r/e.w},e)).sort((a,b)=>b.q-a.q);
+  if(R.length>=4){
+    const nm=a=>a.map(e=>'<b>'+e.v+'</b> ('+pcDec(e.q)+')').join(', ');
+    h+='<p class="pc-line">Les plus exigeants, en répétitions par mot : '+nm(R.slice(0,3))+'.<br>Les plus rapides : '+nm(R.slice(-3).reverse())+'.</p>';
+  }
+  // tenue dans le temps
+  let tot=0,ok=0,t7=0,o7=0,t30=0,o30=0;
+  L.forEach(e=>{(rl[e.k]||[]).forEach(([d,r])=>{if(d<=e.d)return;const g=(new Date(d+'T12:00')-new Date(e.d+'T12:00'))/DAY;tot++;ok+=r;if(g>=7){t7++;o7+=r}if(g>=30){t30++;o30+=r}})});
+  const pc=(a,b)=>Math.round(a*100/b)+' %';
+  h+='<span class="lbl">Ce qui tient dans le temps</span>';
+  if(!tot) h+='<p class="note">Mesuré à partir de tes prochaines révisions : chaque réussite ou oubli d’un verset déjà mémorisé sera noté avec sa date.</p>';
+  else h+='<p class="pc-line">Révisions réussies : <b>'+ok+' sur '+tot+'</b> ('+pc(ok,tot)+')'+(t7?' · après une semaine ou plus : <b>'+pc(o7,t7)+'</b> ('+o7+'/'+t7+')':'')+(t30?' · après un mois ou plus : <b>'+pc(o30,t30)+'</b> ('+o30+'/'+t30+')':'')+'.</p>';
+  // détail verset par verset
+  const hasT=L.some(e=>vt[e.k]), hasS=L.some(e=>vs[e.k]&&vs[e.k]<=e.d);
+  h+='<span class="lbl">Verset par verset</span><div class="pc-wrap"><table class="pc"><tr><th>Verset</th><th>Validé le</th><th>Répét.</th><th>Par mot</th>'+(hasT?'<th>Temps</th>':'')+(hasS?'<th>Jours</th>':'')+'<th>Révisions</th></tr>';
+  L.forEach(e=>{
+    const rv=(rl[e.k]||[]).filter(([d])=>d>e.d), ro=rv.filter(x=>x[1]).length;
+    const days=vs[e.k]&&vs[e.k]<=e.d?Math.round((new Date(e.d+'T12:00')-new Date(vs[e.k]+'T12:00'))/DAY)+1:null;
+    h+='<tr><td>'+e.v+'</td><td>'+pcDay(e.d)+'</td><td>'+e.r+'</td><td>'+(e.w?pcDec(e.r/e.w):'–')+'</td>'+(hasT?'<td>'+(vt[e.k]?pcDur(vt[e.k]):'–')+'</td>':'')+(hasS?'<td>'+(days||'–')+'</td>':'')+'<td>'+(rv.length?ro+'/'+rv.length:'–')+'</td></tr>';
+  });
+  h+='</table></div><p class="note">Une répétition est comptée pour chaque verset d’une boucle (3 versets au plus). Le temps par verset et le nombre de jours sont mesurés depuis le 3 décembre 2026 ; avant, ils s’affichent « – ».</p>';
   return h;
 }
 /* ---------- Effort de mémorisation, comparé à soi-même ---------- */
@@ -1478,6 +1540,7 @@ function setStatus(p,st){
 }
 function verdict(r,ok){
   const p=addPart(r);
+  {const rl=LS.get('hk.revLog',{}),day=dayStr(Date.now());for(let v=r.a.v;v<=r.b.v;v++){const k=surah+':'+v,a=rl[k]=rl[k]||[];a.push([day,ok?1:0]);if(a.length>30)a.splice(0,a.length-30)}LS.set('hk.revLog',rl)}
   if(ok){p.level=Math.min((p.level||0)+1,INTERVALS.length);p.status='mastered';p.due=today()+INTERVALS[p.level-1]*DAY}
   else {p.level=0;p.status='learning';p.due=today();statBump(r.a,r.b,1)}
   if(ok) statBump(r.a,r.b,2);
@@ -1608,6 +1671,7 @@ $('markAllBtn').onclick=()=>{
 };
 function renderProgress(c){
   c=c||coverage(); paintToday();
+  try{$('parcours').innerHTML=parcoursHTML(surah)}catch(e){$('parcours').innerHTML=''}
   $('tabSurahBtn').textContent=chapter.name_simple;
   if(progTab==='all') renderAll();
   $('progTitle').textContent='Ma progression';
@@ -2851,7 +2915,8 @@ const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 function syncMerge(k,loc,rem,locNewer){
   if(!isObj(loc)||!isObj(rem)) return locNewer?loc:rem;
   const o=Object.assign({},locNewer?rem:loc,locNewer?loc:rem);
-  if(/^hk\.(days|time|hours|prog)$/.test(k)){for(const x in rem)if(typeof rem[x]==='number'&&typeof loc[x]==='number')o[x]=Math.max(rem[x],loc[x])}
+  if(k==='hk.vstart'){for(const x in rem)if(loc[x]&&rem[x])o[x]=loc[x]<rem[x]?loc[x]:rem[x]} // garder le premier jour connu
+  if(/^hk\.(days|time|hours|prog|vtime)$/.test(k)){for(const x in rem)if(typeof rem[x]==='number'&&typeof loc[x]==='number')o[x]=Math.max(rem[x],loc[x])}
   else if(k==='hk.slast'){for(const x in rem)if(loc[x])o[x]=loc[x]>rem[x]?loc[x]:rem[x]}
   else if(k==='hk.diff'){for(const x in rem)if(Array.isArray(loc[x])&&Array.isArray(rem[x]))o[x]=(loc[x][0]||0)>=(rem[x][0]||0)?loc[x]:rem[x]}
   else if(k==='hk.words'){for(const x in rem)if(loc[x]&&rem[x])o[x]=((loc[x].ok||0)+(loc[x].ko||0))>=((rem[x].ok||0)+(rem[x].ko||0))?loc[x]:rem[x]}
@@ -2971,7 +3036,7 @@ document.addEventListener('visibilitychange',()=>{if(!lsRaw('hk.auth',null))retu
 window.addEventListener('online',()=>{if(lsRaw('hk.auth',null))syncNow()});
 
 // ===== Avis des testeurs : message WhatsApp pré-rempli (la personne choisit à qui l'envoyer) =====
-const APP_V='v71';
+const APP_V='v72';
 function deviceInfo(){
   const ua=navigator.userAgent; let d='appareil inconnu';
   const ios=ua.match(/OS (\d+)_(\d+)/), and=ua.match(/Android ([\d.]+)/);
