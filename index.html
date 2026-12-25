@@ -1072,7 +1072,10 @@ function updateBar(){
 function setInfo(main,sub){if(main!=null)$('infoMain').textContent=main;if(sub!=null)$('infoSub').textContent=sub}
 $('clearBtn').onclick=()=>setSel(null,null);
 $('sessOpen').onclick=()=>openSheet('sessSheet'); $('mutOpen').onclick=()=>openSheet('mutSheet');
-$('engUndo').onclick=()=>{if(!confirm('Remettre tes morceaux et tes coches comme avant le nouveau calendrier ? Ton journal de tentatives est gardé.'))return;const r=HKE.restore(lsStore);$('backupMsg').textContent=r.ok?'Données d’avant restaurées. L’app va se recharger.':'Aucune sauvegarde à restaurer sur cet appareil.';if(r.ok)setTimeout(()=>location.reload(),900)};
+$('engUndo').onclick=()=>{if(!confirm('Remettre tes morceaux et tes coches comme avant le nouveau calendrier ? Ton journal de tentatives est gardé.'))return;const r=HKE.restore(lsStore);if(!r.ok){$('backupMsg').textContent='Aucune sauvegarde à restaurer sur cet appareil.';return}
+  // la version restaurée devient la plus récente : la sauvegarde Supabase est mise à jour au lieu de l'écraser
+  r.keys.forEach(k=>{if(SYNC_RE.test(k))syncMark(k)});$('backupMsg').textContent='Données d’avant restaurées. Envoi à ta sauvegarde, puis rechargement…';
+  Promise.resolve(lsRaw('hk.auth',null)?syncNow({reload:false}):0).catch(()=>{}).finally(()=>setTimeout(()=>location.reload(),600))};
 $('saveBtn').onclick=()=>{const r=curRange();if(!r)return;addPart(r);updateBar();setInfo(null,'Morceau enregistré · '+parts.length+' au total')};
 $('info').onclick=()=>openSheet('setSheet');
 function layout(){const h=$('bar').offsetHeight;document.documentElement.style.setProperty('--barh',h+'px');const t=$('testCard').hidden?0:$('testCard').offsetHeight;document.querySelector('main').style.paddingBottom=(h+t+30)+'px'}

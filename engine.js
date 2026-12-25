@@ -450,7 +450,7 @@
     if (!bak || !bak.data) return { ok: false, reason: 'aucune sauvegarde' };
     for (const k in bak.data) store.setRaw(k, bak.data[k]);
     store.remove('hk.engine'); store.remove('hk.base');
-    return { ok: true, keys: Object.keys(bak.data).length };
+    return { ok: true, keys: Object.keys(bak.data) }; // l'app marque ces clés pour que la synchronisation pousse la version restaurée
   }
   function safeParse(s) { if (s == null) return null; try { return JSON.parse(s); } catch (e) { return null; } }
 
