@@ -246,4 +246,5 @@ async def main():
     print('\n%d tests, %d réussis, %d échoués' % (len(results), len(results) - len(bad), len(bad)))
     sys.exit(1 if bad else 0)
 
-asyncio.run(main())
+if __name__ == '__main__':
+    asyncio.run(main())
