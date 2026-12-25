@@ -1,0 +1,9 @@
+{
+  "name": "memorise-coran",
+  "private": true,
+  "description": "Mémorise le Coran : PWA sans dépendance. Ce fichier ne sert qu'aux tests.",
+  "scripts": {
+    "test": "TZ=Europe/Paris node --test tests/engine.test.js",
+    "test:ui": "python3 tests/ui_test.py"
+  }
+}

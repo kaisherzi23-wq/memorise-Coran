@@ -20,6 +20,7 @@
 <meta name="theme-color" id="tcLight" content="#EFE6D0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" id="tcDark" content="#120F0A" media="(prefers-color-scheme: dark)">
 <title>Sourate Al-Kahf</title>
+<script src="engine.js"></script>
 <script>try{var t=(JSON.parse(localStorage.getItem('hk.settings')||'{}').theme)||'auto';if(t!=='auto')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -144,6 +145,27 @@ body.testing .tr,body.d-hidden .tr,body.d-step .tr{-webkit-text-fill-color:trans
 .testcard{position:fixed;left:0;right:0;bottom:var(--barh,78px);z-index:29;padding:0 max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px))}
 .testcard-in{max-width:760px;margin:0 auto;background:var(--page);border:1px solid var(--gold);border-radius:14px;padding:12px;display:grid;gap:10px;line-height:1.4;box-shadow:0 6px 20px rgba(40,28,8,.12)}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
+/* Je récite seul : aucun mot visible, aucun surlignage qui trahirait la sélection */
+body.solo .w.sel{background:none!important;box-shadow:none!important;outline:none!important}
+body.solo .w:not(.reveal):not(.hint1):not(.now){-webkit-text-fill-color:transparent!important;background:none!important}
+body.solo .w.hint1{-webkit-text-fill-color:currentColor!important;background:none!important}
+body.solo .w.hint1 .f{display:none}body.solo .w.hint1 .i{display:inline;color:var(--muted)}
+.solo-h{font-size:.9rem;margin-bottom:4px}.muted{color:var(--muted)}
+.lbl.sm{display:block;font-size:.78rem;margin:10px 0 6px}
+.btns.v4{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btns.v4 .btn{min-height:44px;white-space:normal;line-height:1.2}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chip{font:inherit;font-size:.86rem;min-height:40px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--page);color:var(--ink);cursor:pointer;text-align:left}
+.review b small{display:block;font-weight:400;color:var(--muted);font-size:.8rem;margin-top:2px}
+.review.sess{align-items:center}.review .est{font-size:.8rem;color:var(--muted);white-space:nowrap;margin:0 6px}
+.sessrow{margin:10px 0 4px}.sessrow .btn{flex:1}
+.small-btn.mid{margin-top:6px;font-size:.78rem}
+.lvbar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line);margin:6px 0 10px}.lvbar i{display:block;height:100%}
+.lv{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.lv>i{width:12px;height:12px;border-radius:3px;flex:none}.lv span{flex:1;font-size:.9rem}.lv small{display:block;color:var(--muted);font-size:.78rem}.lv b{font-variant-numeric:tabular-nums}
+.lv-confirmed{background:var(--done)}.lv-succeeded{background:color-mix(in srgb,var(--done) 45%,var(--page))}.lv-declared{background:var(--learn)}.lv-rework{background:var(--danger)}
+.mlist{margin:4px 0 0;padding-left:18px;font-size:.88rem;line-height:1.5}
+.mut{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}.mut.on{border-color:var(--gold-soft)}
+.mut-ref{font-size:.82rem;color:var(--muted);margin:4px 0}.mut-ar{font-family:var(--f-ar);font-size:calc(var(--ar-size)*.85);line-height:2;text-align:right;overflow-wrap:anywhere}
+.mut-ar mark{background:color-mix(in srgb,var(--gold-soft) 55%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+
 .btn{flex:1 1 0;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 10px;font-weight:700}
 .btn.ok{background:var(--done);color:var(--page);border-color:var(--done)}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -615,6 +637,7 @@ textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--li
     </div>
     <div class="group"><span class="lbl">Objectif du jour (séances)</span><div class="opts" id="optGoal"></div>
       <p class="note">Une séance = une répétition menée jusqu’au bout, un enchaînement, un test ou une lecture complète.</p></div>
+    <div class="group"><span class="lbl">Calendrier des révisions</span><div class="opts wide" id="optSched"></div><p class="note" id="schedNote"></p></div>
     <div class="group"><span class="lbl">Mode de l’app</span><button class="btn ghost" id="uiModeBtn" style="width:100%">Choisir : je lis / j’écoute</button>
       <button class="link" id="voiceTest">Tester la voix arabe</button><p class="note" id="voiceInfo" hidden></p></div>
     <div class="group"><span class="lbl">Ton avis</span><p class="note" style="margin:0 0 8px">Une idée, un bug, un mot mal prononcé ? Envoie-le directement sur WhatsApp.</p><button class="btn primary" data-fb style="width:100%">💬 Donner mon avis sur WhatsApp</button></div>
@@ -637,6 +660,7 @@ textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--li
       <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="ringArc" cx="18" cy="18" r="15" fill="none" stroke="var(--done)" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/><text id="ringTxt" x="18" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">0/3</text></svg>
       <div><b id="todayTxt">Aujourd’hui : 0 séance sur 3</b><br><small id="streakTxt">Série : 0 jour</small></div>
     </div>
+    <div class="btns sessrow"><button class="btn primary" id="sessOpen">▶ Ma séance du jour</button><button class="btn ghost" id="mutOpen">⇄ Passages similaires</button></div>
     <div class="opts tabs" id="progTabs"><button data-tab="surah" aria-pressed="true" id="tabSurahBtn">Cette sourate</button><button data-tab="all" aria-pressed="false">Tout le Coran</button><button data-tab="stats" aria-pressed="false">Stats</button></div>
     <div id="tabStats" hidden></div>
     <div id="tabAll" hidden>
@@ -655,13 +679,14 @@ textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--li
     </div>
     <div id="tabSurah">
     <div class="stats">
-      <div class="stat"><b id="stVerses">0</b><small>versets maîtrisés</small></div>
+      <div class="stat"><b id="stVerses">0</b><small>versets cochés par cœur</small></div>
       <div class="stat"><b id="stPct">0 %</b><small>de la sourate</small></div>
-      <div class="stat"><b id="stDue">0</b><small>à réviser</small></div>
+      <div class="stat"><b id="stDue">0</b><small>à revoir</small></div>
     </div>
     <div class="meter"><i id="meter"></i></div>
+    <div class="group"><span class="lbl">À revoir (toutes les sourates)</span><div id="dueList"></div></div>
+    <div class="group" id="levels"></div>
     <div class="group" id="parcours"></div>
-    <div class="group"><span class="lbl">À réviser aujourd’hui</span><div id="dueList"></div></div>
     <div class="group"><span class="lbl" id="gridLbl">Carte des versets</span>
       <div class="opts" style="margin-bottom:10px"><button id="markBtn" aria-pressed="false" style="flex:1 1 100%">Cocher mes versets</button></div>
       <p class="note" id="markHint" style="margin:0 0 8px">Touche un verset pour l’afficher dans le texte.</p>
@@ -682,7 +707,25 @@ textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--li
       </div>
       <textarea id="backupTxt" readonly hidden style="margin-top:10px"></textarea>
       <p class="note" id="backupMsg"></p>
+      <button class="link" id="engUndo" style="font-size:.85rem">Revenir aux données d’avant le nouveau calendrier</button>
     </div>
+  </div>
+</div>
+
+<!-- Séance du jour -->
+<div class="sheet" id="sessSheet" hidden>
+  <div class="sheet-in" role="dialog" aria-label="Ma séance du jour">
+    <div class="grab"></div>
+    <div class="sheet-head"><h2>Ma séance du jour</h2><button class="close" data-close>OK</button></div>
+    <div id="sessBody"></div>
+  </div>
+</div>
+<!-- Passages similaires -->
+<div class="sheet" id="mutSheet" hidden>
+  <div class="sheet-in" role="dialog" aria-label="Passages similaires">
+    <div class="grab"></div>
+    <div class="sheet-head"><h2>Passages similaires</h2><button class="close" data-close>OK</button></div>
+    <div id="mutBody"></div>
   </div>
 </div>
 
@@ -739,7 +782,7 @@ textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--li
 const DAY=86400000, INTERVALS=[1,3,7,15,30,60];
 const $=id=>document.getElementById(id);
 const audio=$('audio'), myAudio=new Audio();
-var SYNC_RE=/^hk\.(settings|surah|parts\.\d+|manual\.\d+|smanual|bm\.\d+|sum|days|les\.\d+|reciter|uiMode|progTab|lsAt|lsSpeed2|time|hours|prog|diff|diffh|learnLog|vtime|vstart|revLog|slast|words|wsum|wScope|wLevel|miles)$/;
+var SYNC_RE=/^hk\.(settings|surah|parts\.\d+|manual\.\d+|smanual|bm\.\d+|sum|days|les\.\d+|reciter|uiMode|progTab|lsAt|lsSpeed2|time|hours|prog|diff|diffh|learnLog|vtime|vstart|revLog|slast|att|base|mut|words|wsum|wScope|wLevel|miles)$/;
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{const j=JSON.stringify(v);if(localStorage.getItem(k)===j)return;localStorage.setItem(k,j);if(SYNC_RE.test(k))syncMark(k)}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const FALLBACK_RECITERS=[
@@ -757,8 +800,8 @@ const CHAPTERS=S_FR.map((n,i)=>({id:i+1,name_simple:n,name_arabic:S_AR[i],verses
 const TOTAL_VERSES=S_N.reduce((a,b)=>a+b,0);
 
 const KAHF={id:18,name_simple:'Al-Kahf',name_arabic:'الكهف',verses_count:110,revelation_place:'makkah',bismillah_pre:true,translated_name:{name:'La caverne'}};
-const MODES=[['repeat','Répéter'],['chain','Enchaîner'],['test','Test'],['read','Lecture']];
-const MODE_NOTE={repeat:'Répète le passage sélectionné.',chain:'Enchaîne les morceaux cochés : 1, puis 1+2, puis 1+2+3…',test:'Écoute le début, récite la suite, enregistre-toi et vérifie.',read:'Lit la sourate d’un trait à partir du marque-page (ou de ta sélection).'};
+const MODES=[['repeat','Répéter'],['chain','Enchaîner'],['test','Je m’entraîne'],['solo','Je récite seul'],['read','Lecture']];
+const MODE_NOTE={repeat:'Répète le passage sélectionné.',chain:'Enchaîne les morceaux cochés : 1, puis 1+2, puis 1+2+3…',test:'Entraînement guidé : écoute le début, récite la suite, vérifie. Il ne règle pas les révisions.',solo:'Évaluation : récite de mémoire sans rien écouter, puis vérifie et juge-toi. C’est elle qui règle les révisions.',read:'Lit la sourate d’un trait à partir du marque-page (ou de ta sélection).'};
 const DISPLAYS=[['full','Texte complet'],['letters','Premières lettres'],['hidden','Masqué'],['step','Mot par mot']];
 const DISPLAY_NOTE={full:'',letters:'Seule la première lettre de chaque mot reste visible : un appui pour réciter sans lire.',hidden:'Le texte est flouté, seul le mot récité apparaît.',step:'Le texte est flouté. Touche l’œil dans la barre du bas pour dévoiler le mot suivant.'};
 const REPS=[1,3,5,7,10,Infinity], GAPS=[0,2,4,6,8], SPEEDS=[0.75,0.85,1,1.25,1.5,2], SIZES=[1.4,1.6,1.8,2.05,2.3,2.6], GOALS=[1,3,5,10];
@@ -977,6 +1020,8 @@ $('text').addEventListener('click',e=>{
   if(num){openVerseMenu(+num.dataset.verse,num);return}
   const w=e.target.closest('.w'); if(!w) return;
   const pt={v:+w.dataset.v,p:+w.dataset.p};
+  if(pickErr){errPicked(pt);return}           // l'élève montre l'endroit de l'erreur
+  if(solo) return;                            // pas de changement de sélection pendant une tentative
   if(!sel.a||sel.b) setSel(pt,null); else setSel(sel.a,pt);
 });
 function setSel(a,b){
@@ -1026,6 +1071,8 @@ function updateBar(){
 }
 function setInfo(main,sub){if(main!=null)$('infoMain').textContent=main;if(sub!=null)$('infoSub').textContent=sub}
 $('clearBtn').onclick=()=>setSel(null,null);
+$('sessOpen').onclick=()=>openSheet('sessSheet'); $('mutOpen').onclick=()=>openSheet('mutSheet');
+$('engUndo').onclick=()=>{if(!confirm('Remettre tes morceaux et tes coches comme avant le nouveau calendrier ? Ton journal de tentatives est gardé.'))return;const r=HKE.restore(lsStore);$('backupMsg').textContent=r.ok?'Données d’avant restaurées. L’app va se recharger.':'Aucune sauvegarde à restaurer sur cet appareil.';if(r.ok)setTimeout(()=>location.reload(),900)};
 $('saveBtn').onclick=()=>{const r=curRange();if(!r)return;addPart(r);updateBar();setInfo(null,'Morceau enregistré · '+parts.length+' au total')};
 $('info').onclick=()=>openSheet('setSheet');
 function layout(){const h=$('bar').offsetHeight;document.documentElement.style.setProperty('--barh',h+'px');const t=$('testCard').hidden?0:$('testCard').offsetHeight;document.querySelector('main').style.paddingBottom=(h+t+30)+'px'}
@@ -1095,11 +1142,17 @@ function diffList(n){
     .filter(x=>{if(x.score<5)return false;if(vs[x.s]&&vs[x.s][x.v-1]==='m'&&x.f<=x.ok){const c=effClass(x.s,x.v,eb);return c?c.k>=2:x.r>=15}return true}).sort((a,b)=>b.score-a.score).slice(0,n||6);
 }
 // sourates (apprises ou commencées) pas révisées depuis longtemps
+// sourates à revoir : échéances et difficultés du moteur, puis acquis jamais (ou plus depuis 10 j) vérifiés seul.
+// L'écoute ne compte pas : écouter une partie d'une sourate n'efface plus ses révisions.
 function reviewList(vs){
-  const l=LS.get('hk.slast',{}), out=[];
-  for(let s=1;s<=114;s++){const m=vs[s].filter(x=>x==='m').length;if(!m)continue;
-    const d=daysSince(l[s]); if(d==null||d>=10) out.push({s,m,d})}
-  return out.sort((a,b)=>(b.d==null?9999:b.d)-(a.d==null?9999:a.d)).slice(0,8);
+  const st=engState(), t=todayDay(), by={}, lastEval={};
+  for(const d of HKE.openDiffs(st)) (by[d.s]=by[d.s]||{s:d.s,open:0,due:0}).open++;
+  for(const u of HKE.dueUnits(st,t)) (by[u.s]=by[u.s]||{s:u.s,open:0,due:0}).due++;
+  for(const u of Object.values(st.units)) if(u.lastEval&&(!lastEval[u.s]||lastEval[u.s]<u.lastEval)) lastEval[u.s]=u.lastEval;
+  const dOf=s=>lastEval[s]?HKE.diffDays(lastEval[s],t):null, out=[];
+  for(const x of Object.values(by)) out.push(Object.assign(x,{m:vs[x.s]?vs[x.s].filter(y=>y==='m').length:0,d:dOf(x.s)}));
+  for(let s=1;s<=114;s++){if(by[s])continue;const m=vs[s].filter(x=>x==='m').length;if(!m)continue;const d=dOf(s);if(d==null||d>=10)out.push({s,m,d,open:0,due:0})}
+  return out.sort((a,b)=>((b.open+b.due)-(a.open+a.due))||((b.d==null?9999:b.d)-(a.d==null?9999:a.d))).slice(0,8);
 }
 /* ---------- Courbes (SVG maison) ---------- */
 const shortDate=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
@@ -1303,6 +1356,9 @@ function parcoursHTML(s){
     h+='<p class="pc-line">Les plus exigeants, en répétitions par mot : '+nm(R.slice(0,3))+'.<br>Les plus rapides : '+nm(R.slice(-3).reverse())+'.</p>';
   }
   // tenue dans le temps
+  // révisions réelles : évaluations sans aide qui couvrent tout le verset (journal du moteur) ; anciennes données gardées en lecture
+  const evs=LS.get('hk.att',[]).filter(x=>x.s===s&&HKE.isEval(x)&&x.verdict!=='abort');
+  for(const x of evs) for(let v=x.a.v;v<=x.b.v;v++){const k=s+':'+v;(rl[k]=rl[k]||[]).push([x.day,x.verdict==='ok'&&!x.aided?1:0])}
   let tot=0,ok=0,t7=0,o7=0,t30=0,o30=0;
   L.forEach(e=>{(rl[e.k]||[]).forEach(([d,r])=>{if(d<=e.d)return;const g=(new Date(d+'T12:00')-new Date(e.d+'T12:00'))/DAY;tot++;ok+=r;if(g>=7){t7++;o7+=r}if(g>=30){t30++;o30+=r}})});
   const pc=(a,b)=>Math.round(a*100/b)+' %';
@@ -1375,7 +1431,7 @@ function gapsHTML(who){
   let h='<span class="lbl">À réviser pour ne pas oublier</span>';
   if(!rv.length) h+='<p class="note">Tout ce qui est appris a été révisé récemment. 👍</p>';
   else{h+='<div class="diff">';rv.forEach(x=>{const c=CHAPTERS[x.s-1];
-    h+='<button data-s="'+x.s+'" data-v="1"><b>'+esc(c.name_simple)+'</b><small>'+x.m+' verset'+(x.m>1?'s':'')+' appris · '+(x.d==null?'jamais révisée dans l’app':'pas révisée depuis '+x.d+' jours')+'</small><span>›</span></button>'});h+='</div>'}
+    h+='<button data-s="'+x.s+'" data-v="1"><b>'+esc(c.name_simple)+'</b><small>'+((x.open||x.due)?(x.open+x.due)+' à revoir · ':'')+x.m+' verset'+(x.m>1?'s':'')+' appris · '+(x.d==null?'jamais vérifiée seul dans l’app':'vérifiée seul il y a '+x.d+' jour'+(x.d>1?'s':''))+'</small><span>›</span></button>'});h+='</div>'}
   h+='<span class="lbl">Points faibles</span>';
   if(!dl.length) h+='<p class="note">Rien pour l’instant. Les versets beaucoup répétés en boucle ou ratés au test apparaîtront ici, avec le détail.</p>';
   else{h+='<div class="diff">';dl.forEach(x=>{const c=CHAPTERS[x.s-1], st=vs[x.s][x.v-1], tot=x.f+x.ok, d=daysSince(x.last);
@@ -1532,6 +1588,7 @@ function paintToday(){
 function loadProgress(){
   parts=LS.get('hk.parts.'+surah,[]).map(p=>Object.assign({status:'new',level:0,due:0,on:true},p));
   manual=LS.get('hk.manual.'+surah,{}); bookmark=LS.get('hk.bm.'+surah,1);
+  engApplyParts();
 }
 function saveParts(){LS.set('hk.parts.'+surah,parts);refreshProgress()}
 function addPart(r){let p=findPart(r);if(p)return p;p={id:Date.now(),a:r.a,b:r.b,on:true,status:'new',level:0,due:0};parts.push(p);parts.sort((x,y)=>key(x.a.v,x.a.p)-key(y.a.v,y.a.p));saveParts();return p}
@@ -1541,15 +1598,14 @@ function setStatus(p,st){
   else if(st==='learning'){p.level=0;p.due=today()} else {p.level=0;p.due=0}
   saveParts();
 }
+// test guidé (« Je m’entraîne ») : le début est donné, c’est de l’entraînement ; il ne règle pas le calendrier
 function verdict(r,ok){
   const p=addPart(r);
-  {const rl=LS.get('hk.revLog',{}),day=dayStr(Date.now());for(let v=r.a.v;v<=r.b.v;v++){const k=surah+':'+v,a=rl[k]=rl[k]||[];a.push([day,ok?1:0]);if(a.length>30)a.splice(0,a.length-30)}LS.set('hk.revLog',rl)}
-  if(ok){p.level=Math.min((p.level||0)+1,INTERVALS.length);p.status='mastered';p.due=today()+INTERVALS[p.level-1]*DAY}
-  else {p.level=0;p.status='learning';p.due=today();statBump(r.a,r.b,1)}
-  if(ok) statBump(r.a,r.b,2);
-  saveParts(); logSession(); return p;
+  engLog({a:r.a,b:r.b,mode:'guided',verdict:ok?'ok':'ko',aided:true,n:wordsIn(r).length});
+  if(p.status==='new'){p.status='learning';saveParts()}
+  logSession(); return p;
 }
-const isDue=p=>p.status==='mastered'&&p.due<=today();
+const isDue=p=>{const u=engState().units[HKE.unitKey({s:surah,a:p.a,b:p.b})];return !!(u&&u.level>=1&&u.due&&u.due<=todayDay())};
 function coverage(){
   const st={};
   for(const p of parts){if(p.status==='new')continue;for(const w of wordsIn(p)){if(p.status==='mastered')st[w.k]='m';else if(!st[w.k])st[w.k]='l'}}
@@ -1583,13 +1639,338 @@ function setSurahMastered(id,on){
   LS.set('hk.smanual',smanual); progSnap();
   if(id===surah){manual=vs; refreshProgress()}
 }
+/* ---------- Moteur pédagogique (engine.js) : journal de tentatives, calendrier, difficultés ---------- */
+const lsStore={getRaw:k=>localStorage.getItem(k),setRaw:(k,v)=>localStorage.setItem(k,v),remove:k=>localStorage.removeItem(k),keys:()=>Object.keys(localStorage)};
+// migration non destructive, une seule fois par appareil (sauvegarde d'abord ; si elle échoue, rien n'est converti)
+try{const mg=HKE.migrate(lsStore,Date.now());if(mg.ran&&typeof syncMark==='function')syncMark('hk.base')}catch(e){}
+let engSt=null, solo=null, pickErr=null, mutPending=null;
+const todayDay=()=>HKE.localDay(Date.now());
+function engState(){if(!engSt)engSt=HKE.fold(LS.get('hk.att',[]),{base:LS.get('hk.base',{}),strategy:settings.sched==='adapt'?'adapt':'ref'});return engSt}
+function engReset(){engSt=null}
+function engLog(f){
+  const e=HKE.makeAttempt(Object.assign({s:surah},f),Date.now());
+  LS.set('hk.att',HKE.mergeAttempts(LS.get('hk.att',[]),[e])); engReset(); engApplyParts(); return e;
+}
+// précision donnée après coup (type et endroit de l'erreur) : même identifiant, la version annotée gagne à la fusion
+function engAnnotate(id,err){const a=LS.get('hk.att',[]),e=a.find(x=>x.id===id);if(!e)return;e.err=err;LS.set('hk.att',a);engReset();engApplyParts()}
+// les anciens champs des morceaux (status, level, due) restent remplis pour l'affichage et pour une ancienne version de l'app
+function engApplyParts(){
+  if(!Array.isArray(parts)||!surah) return; const st=engState(), open=new Set(HKE.openDiffs(st).map(d=>d.unit)); let ch=false;
+  for(const p of parts){
+    const k=HKE.unitKey({s:surah,a:p.a,b:p.b}), u=st.units[k]; if(!u||(!u.attempts&&!u.fromBase)) continue;
+    let status=p.status, level=p.level, due=p.due;
+    if(open.has(k)){status='learning';level=u.level;due=HKE.dayStartMs(todayDay())}
+    else if(u.level>=1&&u.due){status='mastered';level=u.level;due=HKE.dayStartMs(u.due)}
+    if(status!==p.status||level!==p.level||due!==p.due){Object.assign(p,{status,level,due});ch=true}
+  }
+  if(ch) LS.set('hk.parts.'+surah,parts);
+}
+const surName=s=>CHAPTERS[s-1]?CHAPTERS[s-1].name_simple:'Sourate '+s;
+let vlenCache={};
+function verseLen(s,v){
+  if(s===surah&&verses.length){const x=verses.find(q=>q.n===v);if(x)return x.w.length}
+  if(!vlenCache[s]){const t=LS.get('hk.text.'+s,null);vlenCache[s]=t?Object.fromEntries(t.map(q=>[q.n,q.w.length])):{}}
+  return vlenCache[s][v]||null;
+}
+// référence lisible d'une plage, pour n'importe quelle sourate
+function refLabel(s,a,b){
+  const full=(pt,first)=>first?pt.p===1:(pt.p>=999||(verseLen(s,pt.v)&&pt.p>=verseLen(s,pt.v)));
+  if(a.v===b.v){if(full(a,1)&&full(b,0))return 'verset '+a.v;return 'verset '+a.v+(a.p===b.p?', mot '+a.p:', mots '+a.p+'–'+(b.p>=999?'fin':b.p))}
+  if(full(a,1)&&full(b,0))return 'versets '+a.v+' à '+b.v;
+  return 'v. '+a.v+' (mot '+a.p+') → v. '+b.v+' (mot '+(b.p>=999?'fin':b.p)+')';
+}
+const rangeSize=r=>{let n=0;for(let v=r.a.v;v<=r.b.v;v++){const L=verseLen(r.s,v)||10;const from=v===r.a.v?r.a.p:1,to=v===r.b.v?Math.min(r.b.p,L):L;n+=Math.max(1,to-from+1)}return n};
+// aller à une plage (éventuellement dans une autre sourate), puis lancer une action
+async function goRange(s,a,b,then){
+  closeSheets(); if(s!==surah) await loadSurah(s);
+  const clamp=pt=>{const v=verses.find(x=>x.n===pt.v);if(!v)return pt;const last=v.w[v.w.length-1].p;return {v:pt.v,p:Math.min(Math.max(pt.p,v.w[0].p),last)}};
+  const A=clamp(a), B=clamp(b); setSel(A,B); scrollToWord(A); if(then) then({a:A,b:B});
+}
+function clearHints(){document.querySelectorAll('.w.hint1').forEach(x=>x.classList.remove('hint1'))}
+
+/* ---------- Je récite seul : évaluation autonome ---------- */
+function soloStart(opt){
+  opt=opt||{}; const r=opt.r||curRange();
+  if(!r){setInfo('Choisis d’abord un passage','Touche le premier puis le dernier mot');return}
+  stopRun(true); if(myUrl){URL.revokeObjectURL(myUrl);myUrl=null}
+  clearHints(); pickErr=null;
+  document.body.classList.add('testing','solo'); revealRange(r,false);
+  solo={r,mode:opt.mode||'solo',link:opt.link||null,title:opt.title||'',start:Date.now(),aided:false,hints:0,done:false};
+  soloCard();
+}
+function soloHead(){const s=solo;return '<div class="solo-h"><b>'+(s.mode==='link'?'Liaison':s.mode==='diag'?'Diagnostic':'Je récite seul')+'</b> · '+esc(surName(surah)+', '+refLabel(surah,s.r.a,s.r.b))+'</div>'}
+function soloCard(){
+  const s=solo, n=wordsIn(s.r).length;
+  testCard(soloHead()+
+    '<div>'+(s.mode==='link'?esc(s.title)+' Récite la fin du premier verset puis le début du suivant, de mémoire.':'Récite de mémoire, sans rien écouter avant.')+' <span class="muted">('+n+' mot'+(n>1?'s':'')+')</span></div>'+
+    '<div class="btns"><button class="btn" id="sHint">Un indice</button><button class="btn primary" id="sDone">J’ai terminé</button></div>'+
+    '<div class="btns"><button class="btn rec" id="sRec">● M’enregistrer (facultatif)</button><button class="link" id="sStop">Arrêter</button></div>'+
+    '<p class="note">'+(s.aided?'Indice utilisé : cette tentative compte comme aidée.':'Demander un indice marque la tentative comme aidée.')+'</p>');
+  $('sHint').onclick=soloHint; $('sDone').onclick=soloFinish; $('sStop').onclick=soloAbort;
+  $('sRec').onclick=async()=>{
+    const ok=await startRec(()=>{soloCard();setInfo(null,'Enregistré : tu pourras te réécouter à la vérification')});
+    if(!ok){soloCard();return} // micro refusé : le test continue sans enregistrement
+    testCard('<div><span class="recdot"></span><b>Enregistrement…</b> Récite maintenant.</div><div class="btns"><button class="btn primary" id="sRecStop">■ Arrêter l’enregistrement</button></div>');
+    $('sRecStop').onclick=()=>stopRec(false);
+  };
+}
+// indice progressif : d'abord la première lettre du mot suivant, puis le mot entier
+function soloHint(){
+  const ws=wordsIn(solo.r), i=Math.floor(solo.hints/2); solo.aided=true;
+  if(i<ws.length){const el=wordEl[ws[i].k];if(solo.hints%2===0)el.classList.add('hint1');else{el.classList.remove('hint1');el.classList.add('reveal')}solo.hints++}
+  soloCard();
+}
+function soloAbort(){
+  if(solo&&!solo.done) engLog({a:solo.r.a,b:solo.r.b,mode:solo.mode,verdict:'abort',aided:solo.aided,link:solo.link,dur:Date.now()-solo.start});
+  soloEnd();
+}
+function soloEnd(){const r=solo&&solo.r;solo=null;pickErr=null;clearHints();document.body.classList.remove('solo');if(r)endTest(r);else{document.body.classList.remove('testing');$('testCard').hidden=true;layout()}updateBar()}
+function soloFinish(){solo.done=true;solo.dur=Date.now()-solo.start;soloCheck()}
+// vérification après coup : elle ne rend pas l'essai rétroactivement « aidé »
+function soloCheck(){
+  const s=solo;
+  testCard(soloHead()+'<div><b>Vérifie</b> maintenant : cela ne change pas ton essai.</div>'+
+    '<div class="btns"><button class="btn" id="sShow">Voir le texte</button><button class="btn" id="sListen">▶ Écouter le récitateur</button>'+(myUrl?'<button class="btn" id="sMine">▶ Ma voix</button>':'')+'</div>'+
+    '<div class="lbl sm">Ton autoévaluation</div><div class="btns v4"><button class="btn ok" data-vd="ok">Juste</button><button class="btn" data-vd="hes">Hésitation ou autocorrection</button><button class="btn" data-vd="help">Avec aide</button><button class="btn" data-vd="ko">À revoir</button></div>'+
+    '<p class="note">'+(s.aided?'Tu as utilisé un indice : même « Juste » sera compté comme « réussi avec aide ».':'C’est une autoévaluation : c’est toi qui juges, et c’est elle qui règle tes révisions.')+'</p>');
+  $('sShow').onclick=()=>revealRange(s.r,true);
+  $('sListen').onclick=()=>{revealRange(s.r,true);startRun([s.r],1,'test',()=>{if(solo===s)soloCheck()},'Vérification')};
+  if(myUrl) $('sMine').onclick=playMine;
+  document.querySelectorAll('#testIn [data-vd]').forEach(b=>b.onclick=()=>soloVerdict(b.dataset.vd));
+}
+function soloVerdict(vd){
+  const s=solo, r=s.r; stopRun(true); revealRange(r,true);
+  if(s.mode!=='link'&&wordsIn(r).length>=3&&!findPart(r)) addPart(r);
+  const e=engLog({a:r.a,b:r.b,mode:s.mode,verdict:vd,aided:s.aided,dur:s.dur,n:wordsIn(r).length,link:s.link});
+  logSession();
+  if(e.verdict==='ok'){statBump(r.a,r.b,2);soloResult(e)}
+  else if(e.verdict==='hes') soloResult(e);
+  else soloErr(e);
+  refreshProgress();
+}
+function sessActive(){const x=LS.get('hk.sess',null);return !!(x&&x.day===todayDay()&&x.start)}
+function soloResult(e){
+  const st=engState(), k=e.mode==='link'&&e.link?e.link:HKE.unitKey(e), u=st.units[k];
+  const fixed=st.diffs.some(d=>d.closedBy===e.id);
+  const msg=e.verdict==='hes'?'Hésitation notée : ton niveau est gardé, un contrôle rapproché est prévu demain.'
+    :fixed?'<b>Corrigé sans aide.</b> Un contrôle autonome est prévu demain, sans saut de niveau.'
+    :'<b>Réussi sans aide.</b> '+(u&&u.due?dueTxt(u.due)+'.':'')+(u&&u.confirmed?' Acquis confirmé en révision.':u&&u.level===1?' Il faudra le réussir à nouveau à l’échéance pour le confirmer.':'');
+  testCard(soloHead()+'<div>'+msg+'</div><div class="btns"><button class="btn" id="sAgain">Refaire</button>'+(sessActive()?'<button class="btn" id="sSess">Retour à ma séance</button>':'')+'<button class="btn primary" id="sEnd">Terminer</button></div>'+
+    (e.verdict==='ok'&&u&&u.progDay===e.day&&u.attempts>1?'<p class="note">Refaire aujourd’hui entraîne, mais ne repousse pas la date de révision.</p>':''));
+  bindSoloEnd(e);
+}
+function bindSoloEnd(e){
+  const s=solo;
+  $('sAgain').onclick=()=>{const o={r:s.r,mode:s.mode,link:s.link,title:s.title};soloEnd();setSel(o.r.a,o.r.b);soloStart(o)};
+  $('sEnd').onclick=soloEnd; if($('sSess'))$('sSess').onclick=()=>{soloEnd();openSheet('sessSheet')};
+}
+const ERR_CHOICES=[['word','Mot oublié, ajouté, remplacé ou inversé'],['verse','Verset oublié'],['transition','Passage au verset suivant'],['confusion','Confusion avec un autre passage'],['tajwid','Prononciation ou tajwid']];
+function soloErr(e){
+  testCard(soloHead()+'<div>'+(e.verdict==='help'?'Réussi <b>avec aide</b> : ':'')+'noté <b>à retravailler</b>. Il reste dans « À revoir » jusqu’à ce que tu le réussisses seul.</div>'+
+    '<div class="lbl sm">Où, et quoi ? (facultatif)</div><div class="chips">'+ERR_CHOICES.map(c=>'<button class="chip" data-et="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>'+
+    '<div class="btns"><button class="btn ghost" id="sSkip">Passer</button></div>');
+  document.querySelectorAll('#testIn [data-et]').forEach(b=>b.onclick=()=>{
+    const t=b.dataset.et;
+    if(t==='confusion'||t==='tajwid'){engAnnotate(e.id,{type:t,at:null});soloAdvice(e,t,null);return}
+    pickErr={e,type:t}; revealRange(solo.r,true);
+    testCard(soloHead()+'<div>Touche dans le texte le '+(t==='verse'?'verset oublié (un de ses mots)':t==='transition'?'premier mot du verset où tu as bloqué':'mot concerné')+'.</div><div class="btns"><button class="btn ghost" id="sSkip">Passer</button></div>');
+    $('sSkip').onclick=()=>{engAnnotate(e.id,{type:t,at:null});pickErr=null;soloAdvice(e,t,null)};
+  });
+  $('sSkip').onclick=()=>soloAdvice(e,null,null);
+}
+function errPicked(pt){const x=pickErr;pickErr=null;engAnnotate(x.e.id,{type:x.type,at:pt});soloAdvice(x.e,x.type,pt)}
+// exercice conseillé selon l'erreur, toujours facultatif
+function soloAdvice(e,type,pt){
+  const s=solo, r=s.r, st=engState(), u=st.units[HKE.unitKey(e)], persistent=u&&u.lapses>=3;
+  const v=pt?pt.v:r.a.v, verse=verses.find(x=>x.n===v);
+  const advice={
+    word:['Vérifie le texte, reprends le groupe de mots concerné, puis tout le verset.','Reprendre le groupe'],
+    verse:['Réapprends ce verset, puis enchaîne-le avec les passages voisins déjà étudiés.','Réapprendre le verset'],
+    transition:['Travaille la fin du premier verset et le début du suivant, puis récite les deux ensemble.','Exercice de liaison'],
+    confusion:['Compare les deux passages qui se confondent, côte à côte.','Lier à un passage similaire'],
+    tajwid:['Écoute le modèle. Pour la prononciation et le tajwid, fais vérifier par un enseignant qualifié : l’app ne juge pas le tajwid.','▶ Écouter le modèle']
+  }[type]||['Repasse ce passage en mode Répéter, puis récite-le seul.','Répéter le passage'];
+  testCard(soloHead()+'<div>'+advice[0]+'</div>'+(persistent?'<p class="note">Erreur qui revient : essaie une autre approche (écoute lente, repère de sens vérifié, ou écriture de mémoire sur papier). Un rappel est prévu.</p>':'')+
+    '<div class="btns"><button class="btn primary" id="sDo">'+advice[1]+'</button>'+(persistent?'<button class="btn" id="sSlow">Écoute lente</button>':'')+'<button class="btn ghost" id="sPass">Passer</button></div>');
+  $('sPass').onclick=soloEnd;
+  if($('sSlow')) $('sSlow').onclick=()=>{const sp=settings.speed;soloEnd();setSel(r.a,r.b);settings.speed=0.75;startRun([r],settings.reps,'repeat',()=>{settings.speed=sp;audio.playbackRate=sp});audio.playbackRate=0.75};
+  $('sDo').onclick=()=>{
+    if(type==='transition'){const from=pt&&pt.v>r.a.v?pt.v-1:(r.b.v>r.a.v?r.a.v:v);soloEnd();linkStart(surah,from);return}
+    if(type==='confusion'){soloEnd();mutPick(r);return}
+    if(type==='tajwid'){revealRange(r,true);startRun([r],1,'test',()=>{},'Écoute du modèle');return}
+    let g=r;
+    if(type==='word'&&pt&&verse){const i=verse.w.findIndex(w=>w.p===pt.p),a=verse.w[Math.max(0,i-1)],b=verse.w[Math.min(verse.w.length-1,i+1)];g={a:{v,p:a.p},b:{v,p:b.p}}}
+    if(type==='verse'&&verse) g={a:{v,p:verse.w[0].p},b:{v,p:verse.w[verse.w.length-1].p}};
+    soloEnd(); setSel(g.a,g.b); setMode('repeat'); startRun([g],settings.reps,'repeat');
+  };
+}
+
+/* ---------- Rabt : exercice de liaison ciblé (fin du verset A + début du verset B) ---------- */
+async function linkStart(s,from){
+  closeSheets(); if(s!==surah) await loadSurah(s);
+  const va=verses.find(x=>x.n===from), vb=verses.find(x=>x.n===from+1);
+  if(!va||!vb){setInfo('Liaison introuvable dans cette sourate');return}
+  const k=Math.min(4,va.w.length), j=Math.min(4,vb.w.length);
+  const r={a:{v:from,p:va.w[va.w.length-k].p},b:{v:from+1,p:vb.w[j-1].p}};
+  setMode('solo'); setSel(r.a,r.b); scrollToWord(r.a);
+  soloStart({r,mode:'link',link:HKE.linkKey(s,from),title:'Verset '+from+' → '+(from+1)+'.'});
+}
+
+/* ---------- À revoir : échéances et difficultés de toutes les sourates ---------- */
+function revItems(){
+  const st=engState(), t=todayDay(), out=[];
+  for(const d of HKE.openDiffs(st)){
+    if(d.link){const lk=HKE.parseKey(d.link);out.push({s:d.s,txt:surName(d.s)+' · liaison '+lk.from+' → '+lk.to,why:'À retravailler depuis le '+fmtDayFr(d.since),act:'Liaison',go:()=>linkStart(d.s,lk.from)})}
+    else out.push({s:d.s,txt:surName(d.s)+' · '+refLabel(d.s,d.a,d.b),why:'À retravailler'+(d.aided?' (réussi avec aide)':'')+(d.block?' · endroit non précisé':'')+' · depuis le '+fmtDayFr(d.since),act:'Corriger',go:()=>goRange(d.s,d.a,d.b,()=>{setMode('solo');soloStart()})});
+  }
+  for(const u of HKE.dueUnits(st,t)){
+    if(u.kind==='L') out.push({s:u.s,txt:surName(u.s)+' · liaison '+u.from+' → '+u.to,why:'Révision prévue le '+fmtDayFr(u.due),act:'Liaison',go:()=>linkStart(u.s,u.from)});
+    else out.push({s:u.s,txt:surName(u.s)+' · '+refLabel(u.s,u.a,u.b),why:(u.confirmed?'Confirmé · ':'')+'révision prévue le '+fmtDayFr(u.due),act:'Réciter seul',go:()=>goRange(u.s,u.a,u.b,()=>{setMode('solo');soloStart()})});
+  }
+  return out;
+}
+const fmtDayFr=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+function renderDueList(){
+  const dl=$('dueList'); dl.innerHTML=''; const items=revItems();
+  if(!items.length){dl.innerHTML='<p class="empty">Rien à revoir aujourd’hui. Ce que tu réussis seul revient après 1, 3, 7, 15, 30 puis 60 jours ; ce que tu rates reste ici jusqu’à ce que tu le corriges.</p>';return}
+  for(const it of items){
+    const row=document.createElement('div'); row.className='review';
+    const b=document.createElement('b'); b.innerHTML=esc(it.txt)+'<small>'+esc(it.why)+'</small>';
+    const t=document.createElement('button'); t.className='small-btn'; t.textContent=it.act; t.onclick=it.go;
+    row.append(b,t); dl.appendChild(row);
+  }
+}
+
+/* ---------- Mutashabihat : passages qui se confondent ---------- */
+function mutSnap(r){return {s:surah,a:r.a,b:r.b,w:wordsIn(r).map(w=>w.t),ref:surName(surah)+', '+refLabel(surah,r.a,r.b)}}
+function mutStudied(r){const vs=coverage().vs;for(let v=r.a.v;v<=r.b.v;v++)if(vs[v])return true;const st=engState();return Object.values(st.units).some(u=>u.kind==='P'&&u.s===surah&&HKE.overlaps(u,{s:surah,a:r.a,b:r.b}))}
+function mutPick(r){
+  if(!mutStudied(r)){setInfo('Passage pas encore étudié','On ne relie que des passages déjà étudiés');return}
+  const snap=mutSnap(r);
+  if(!mutPending){mutPending=snap;setInfo('Passage retenu : '+snap.ref,'Ouvre l’autre passage, touche le numéro d’un verset → « Comparer avec le passage retenu »');return}
+  if(HKE.unitKey(mutPending)===HKE.unitKey(snap)){setInfo('Choisis un autre passage');return}
+  const m={id:Date.now().toString(36)+'-'+Math.floor(Math.random()*1e9).toString(36),A:mutPending,B:snap,t:Date.now()};
+  LS.set('hk.mut',LS.get('hk.mut',[]).concat([m])); mutPending=null; openSheet('mutSheet'); renderMut(m.id);
+}
+function mutBlock(P,set){return '<div class="mut-p"><div class="mut-ref">'+esc(P.ref)+'</div><div class="mut-ar" dir="rtl" lang="ar">'+P.w.map((t,i)=>set.has(i)?'<mark>'+esc(t)+'</mark>':esc(t)).join(' ')+'</div></div>'}
+function renderMut(focus){
+  const box=$('mutBody'), list=LS.get('hk.mut',[]);
+  if(!list.length){box.innerHTML='<p class="empty">Aucun lien pour l’instant. Touche le numéro d’un verset → « Passage similaire… », puis fais de même sur le passage qui se confond avec lui.</p>';return}
+  box.innerHTML='<p class="note" style="margin:0 0 10px">Les mots qui diffèrent sont surlignés. Le texte n’est pas modifié : tous ses signes sont conservés.</p>'+
+    list.map(m=>{const d=HKE.diffWords(m.A.w,m.B.w);return '<div class="mut'+(m.id===focus?' on':'')+'">'+mutBlock(m.A,d.a)+mutBlock(m.B,d.b)+
+      '<div class="btns"><button class="btn primary" data-mt="'+m.id+'">Test alterné</button><button class="btn ghost" data-md="'+m.id+'">Supprimer le lien</button></div></div>'}).join('');
+  box.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>mutTest(b.dataset.mt,0));
+  box.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{LS.set('hk.mut',LS.get('hk.mut',[]).filter(x=>x.id!==b.dataset.md));renderMut()});
+}
+// test alterné : on donne la sourate et l'amorce commune, l'élève récite la suite propre à ce passage
+function mutTest(id,i){
+  const m=LS.get('hk.mut',[]).find(x=>x.id===id); if(!m) return renderMut();
+  const P=i===0?m.A:m.B, d=HKE.diffWords(m.A.w,m.B.w), common=P.w.slice(0,Math.min(d.commonStart,Math.max(0,P.w.length-1)));
+  const box=$('mutBody'), t0=Date.now();
+  box.innerHTML='<div class="mut on"><b>'+(i+1)+'/2 · '+esc(P.ref)+'</b><p>Récite ce passage de mémoire'+(common.length?'. Il commence comme l’autre par :</p><div class="mut-ar" dir="rtl" lang="ar">'+common.map(esc).join(' ')+' …</div>':'.</p>')+
+    '<div class="btns"><button class="btn primary" id="mtDone">J’ai terminé</button><button class="btn ghost" id="mtStop">Arrêter</button></div></div>';
+  $('mtStop').onclick=()=>renderMut(id);
+  $('mtDone').onclick=()=>{
+    const dur=Date.now()-t0, set=i===0?d.a:d.b;
+    box.innerHTML='<div class="mut on">'+mutBlock(P,set)+'<div class="lbl sm">Ton autoévaluation</div><div class="btns v4"><button class="btn ok" data-vd="ok">Juste</button><button class="btn" data-vd="hes">Hésitation</button><button class="btn" data-vd="help">Avec aide</button><button class="btn" data-vd="ko">À revoir</button></div></div>';
+    box.querySelectorAll('[data-vd]').forEach(b=>b.onclick=()=>{
+      engLog({s:P.s,a:P.a,b:P.b,mode:'mutash',verdict:b.dataset.vd,aided:false,dur,n:P.w.length,mut:m.id});
+      if(i===0) mutTest(id,1);
+      else{box.innerHTML='<p>Test alterné terminé. Ces passages reviendront dans tes révisions selon tes résultats.</p><div class="btns"><button class="btn" id="mtBack">Retour aux passages similaires</button></div>';$('mtBack').onclick=()=>renderMut(id);refreshProgress()}
+    });
+  };
+}
+
+/* ---------- Ma séance du jour ---------- */
+const SESS_MIN=[10,15,20,30,45];
+function sessGet(){let x=LS.get('hk.sess',null);const t=todayDay();if(!x||x.day!==t)x={day:t,budget:settings.sessMin||20,start:null,done:[]};return x}
+// acquis déclarés (cochés) sans échéance : diagnostic progressif, par blocs de 5 versets au plus, le moins récemment vérifié d'abord
+function declaredBlocks(){
+  const st=engState(), t=todayDay(), sched={}, last={};
+  for(const u of Object.values(st.units)){if(u.kind!=='P')continue;for(let v=u.a.v;v<=u.b.v;v++){const k=u.s+':'+v;if(u.level>=1)sched[k]=1;if(u.lastEval&&(!last[k]||last[k]<u.lastEval))last[k]=u.lastEval}}
+  const sm=LS.get('hk.smanual',{}), out=[];
+  for(const c of CHAPTERS){
+    const s=c.id, man=s===surah?manual:LS.get('hk.manual.'+s,{}); let blk=null;
+    const flush=()=>{if(blk){out.push(blk);blk=null}};
+    for(let v=1;v<=c.verses_count;v++){
+      const m=man[v]==='m'||(sm[s]==='m'&&man[v]!=='n'), k=s+':'+v;
+      const skip=!m||sched[k]||(last[k]&&HKE.diffDays(last[k],t)<30);
+      if(skip){flush();continue}
+      if(!blk) blk={s,a:{v,p:1},b:{v,p:999},lastSeen:last[k]||null};
+      blk.b={v,p:999}; if(last[k]&&(!blk.lastSeen||last[k]<blk.lastSeen))blk.lastSeen=last[k];
+      if(v-blk.a.v>=4) flush();
+    }
+    flush();
+  }
+  return out.sort((x,y)=>((x.lastSeen||'')<(y.lastSeen||'')?-1:1)).slice(0,60);
+}
+function nextLesson(){
+  if(!verses.length) return null; const vs=coverage().vs; let last=0;
+  for(const v of verses) if(vs[v.n]) last=v.n;
+  const nv=verses.find(x=>x.n>last&&vs[x.n]!=='m'); if(!nv) return null;
+  return {s:surah,a:{v:nv.n,p:nv.w[0].p},b:{v:nv.n,p:nv.w[nv.w.length-1].p}};
+}
+function lastActiveDay(){const t=todayDay(),k=Object.keys(activeDays()).filter(x=>x<t).sort();return k.length?k[k.length-1]:null}
+function learnRate(){const vt=LS.get('hk.vtime',{}),lg=LS.get('hk.learnLog',{}),xs=[];for(const k in vt)if(lg[k]&&lg[k].w)xs.push(vt[k]/lg[k].w);xs.sort((a,b)=>a-b);return {samples:xs.length,value:xs.length?xs[xs.length>>1]:0}}
+const SESS_CAT={recent:'Sabaqi · révision récente',old:'Manzil · révision ancienne',link:'Rabt · liaison',new:'Sabaq · nouvelle leçon'};
+function renderSess(){
+  const x=sessGet(), box=$('sessBody'), spent=x.start?Math.max(0,Math.round((Date.now()-x.start)/60000)):0;
+  let plan;
+  try{
+    plan=HKE.planSession({st:engState(),today:todayDay(),budgetMin:x.budget,spentMin:spent,done:x.done,size:rangeSize,
+      rates:HKE.estimateRates(LS.get('hk.att',[]),learnRate()),declared:declaredBlocks(),lesson:nextLesson(),lastActive:lastActiveDay(),fmtDay:fmtDayFr,
+      label:it=>it.link?surName(it.s)+' · versets '+it.from+' → '+it.to:surName(it.s)+' · '+refLabel(it.s,it.a,it.b)});
+  }catch(e){box.innerHTML='<p class="empty">Programme indisponible pour le moment.</p>';return}
+  let h='<div class="lbl sm">Temps disponible aujourd’hui</div><div class="opts" id="sessMin">'+SESS_MIN.map(m=>'<button data-m="'+m+'" aria-pressed="'+(m===x.budget)+'">'+m+' min</button>').join('')+'</div>';
+  if(x.start) h+='<p class="note">Séance commencée il y a '+spent+' min · il reste environ '+plan.remainingMin+' min.</p>';
+  let cat='';
+  if(!plan.items.length) h+='<p class="empty">Rien de prévu pour l’instant : pas d’échéance, pas de difficulté ouverte, et pas de nouvelle leçon dans cette sourate.</p>';
+  for(const it of plan.items){
+    if(it.cat!==cat){cat=it.cat;h+='<div class="lbl">'+SESS_CAT[cat]+'</div>'}
+    h+='<div class="review sess"><b>'+esc(it.label)+'<small>'+esc(it.reason)+(it.with?' · rattachée au passage révisé':'')+'</small>'+(it.steps?'<small>Étapes : '+esc(it.steps.join(' → '))+'</small>':'')+'</b><span class="est">~'+it.estMin+' min</span><button class="small-btn" data-go="'+esc(it.id)+'">Commencer</button></div>';
+  }
+  plan.notes.forEach(n=>{h+='<p class="note">'+esc(n)+'</p>'});
+  h+='<p class="note">Tu gardes la main : chaque exercice est une proposition, et l’accès libre au reste de l’app ne change pas.</p>';
+  box.innerHTML=h;
+  box.querySelectorAll('#sessMin [data-m]').forEach(b=>b.onclick=()=>{x.budget=+b.dataset.m;settings.sessMin=x.budget;saveSettings();LS.set('hk.sess',x);renderSess()});
+  box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+    const it=plan.items.find(q=>q.id===b.dataset.go); if(!it) return;
+    if(!x.start) x.start=Date.now(); if(!x.done.includes(it.id)) x.done.push(it.id); LS.set('hk.sess',x);
+    if(it.action==='link') return linkStart(it.s,it.from);
+    if(it.action==='lesson') return goRange(it.s,it.a,it.b,()=>{setMode('repeat');setInfo('Nouvelle leçon : écoute, lis, masque peu à peu (Réglages › Affichage)','Puis « Je récite seul ». Le contrôle différé reviendra demain.')});
+    goRange(it.s,it.a,it.b,()=>{setMode('solo');soloStart({mode:it.action==='diag'?'diag':'solo'})});
+  });
+}
+
+/* ---------- Mesures : déclaré, réussi, confirmé, à revoir ---------- */
+function levelsHTML(){
+  if(!verses.length) return '';
+  const st=engState(), vs=coverage().vs, declared=new Set(verses.filter(v=>vs[v.n]==='m').map(v=>v.n));
+  const c=HKE.coverageLevels(st,surah,allWords.map(w=>({v:w.v,p:w.p})),declared), pc=n=>c.total?Math.round(n*100/c.total):0;
+  const m=HKE.metrics(LS.get('hk.att',[]).filter(e=>e.s===surah),todayDay());
+  const row=(cls,lbl,n,help)=>'<div class="lv"><i class="'+cls+'"></i><span>'+lbl+'<small>'+help+'</small></span><b>'+pc(n)+' %</b></div>';
+  let h='<span class="lbl">Où j’en suis vraiment</span><div class="lvbar">'+['confirmed','succeeded','declared','rework'].map(k=>'<i class="lv-'+k+'" style="width:'+pc(c[k])+'%"></i>').join('')+'</div>'+
+    row('lv-confirmed','Confirmé en révision',c.confirmed,'réussi seul à une échéance, après plusieurs jours')+
+    row('lv-succeeded','Réussi sans aide, à confirmer',c.succeeded,'réussi seul, pas encore revu à l’échéance')+
+    row('lv-declared','Déclaré par cœur',c.declared,'coché, pas encore vérifié seul dans l’app')+
+    row('lv-rework','À retravailler',c.rework,'erreur ouverte : jamais compté comme confirmé');
+  const r=(x,lbl)=>'<li>'+lbl+' : '+(x.n?x.ok+' sur '+x.n+' ('+x.pct+' %)':'aucune mesure')+(x.n&&x.insufficient?' · données insuffisantes':'')+'</li>';
+  h+='<div class="lbl sm">Mesures des '+m.windowDays+' derniers jours (cette sourate)</div><ul class="mlist">'+
+    r(m.retention7,'Premier essai seul 7 jours ou plus après une réussite')+r(m.retention30,'Premier essai seul 30 jours ou plus après une réussite')+
+    '<li>Essais avec aide : '+m.aided+' sur '+m.evaluations+' évaluation'+(m.evaluations>1?'s':'')+'</li>'+r(m.links,'Liaisons réussies')+
+    '<li>Temps passé à réciter seul (7 jours) : '+m.reviewMin7+' min</li>'+
+    (Object.keys(m.errorsByType).length?'<li>Erreurs notées : '+Object.entries(m.errorsByType).map(([k,n])=>esc(({word:'mots',verse:'verset oublié',transition:'liaison',confusion:'confusion',tajwid:'prononciation'})[k]||k)+' '+n).join(', ')+'</li>':'')+
+    '</ul><p class="note">Une absence de test ne compte ni comme réussite ni comme échec. Ces mesures restent sur ton appareil (et ta sauvegarde).</p>';
+  return h;
+}
+
 function closeVerseMenu(){$('vpop').hidden=true}
 function openVerseMenu(n,el){
   const pop=$('vpop'), v=verses.find(x=>x.n===n); if(!v) return;
   const cur=coverage().vs[n]||'';
   const item=(act,dot,label,on)=>'<button data-a="'+act+'"'+(on!=null?' aria-pressed="'+on+'"':'')+'>'+(dot!=null?'<span class="dot '+dot+'"></span>':'')+label+'</button>';
   pop.innerHTML='<b>Verset '+n+'</b>'+
-    item('sel',null,'▶ Travailler ce verset')+'<hr>'+
+    item('sel',null,'▶ Travailler ce verset')+item('solo',null,'🎙 Le réciter seul')+item('mut',null,mutPending?'⇄ Comparer avec le passage retenu':'⇄ Passage similaire…')+'<hr>'+
     item('m','m','Je le connais par cœur',cur==='m')+
     item('l','l','En cours',cur==='l')+
     item('n','','Pas commencé',cur==='')+
@@ -1602,6 +1983,8 @@ function openVerseMenu(n,el){
   pop.querySelectorAll('button').forEach(b=>b.onclick=()=>{
     const a=b.dataset.a; closeVerseMenu();
     if(a==='sel') setSel({v:n,p:v.w[0].p},{v:n,p:v.w[v.w.length-1].p});
+    else if(a==='solo'){const r={a:{v:n,p:v.w[0].p},b:{v:n,p:v.w[v.w.length-1].p}};setSel(r.a,r.b);setMode('solo');soloStart({r});return}
+    else if(a==='mut'){const r=curRange(),inV=r&&r.a.v<=n&&r.b.v>=n;mutPick(inV?r:{a:{v:n,p:v.w[0].p},b:{v:n,p:v.w[v.w.length-1].p}});return}
     else if(a==='upto') setVerseStates(verses.filter(x=>x.n<=n).map(x=>x.n),'m');
     else setVerseStates([n],a);
     if(a!=='sel') setInfo('Verset '+n+' : '+(a==='m'||a==='upto'?'par cœur ✓':a==='l'?'en cours':'pas commencé'),a==='upto'?'Versets 1 à '+n+' cochés':null);
@@ -1611,7 +1994,7 @@ document.addEventListener('click',e=>{if(!$('vpop').hidden&&!e.target.closest('#
 let vpopY=0; window.addEventListener('scroll',()=>{if(!$('vpop').hidden&&Math.abs(window.scrollY-vpopY)>60)closeVerseMenu()},{passive:true});
 function refreshProgress(){
   if(!verses.length) return;
-  const c=coverage(), due=parts.filter(isDue).length;
+  const c=coverage(), due=HKE.reviewCount(engState(),todayDay());
   for(const v of verses){const s=c.vs[v.n];if(s)numEl[v.n].dataset.st=s;else delete numEl[v.n].dataset.st}
   $('dueBadge').hidden=!due; $('dueBadge').textContent=due;
   const sums=LS.get('hk.sum',{}); sums[surah]={pct:c.pct,mv:Object.values(c.vs).filter(x=>x==='m').length,any:Object.values(c.vs).filter(Boolean).length,due,st:verses.map(v=>c.vs[v.n]==='m'?'m':c.vs[v.n]==='l'?'l':'-').join('')}; LS.set('hk.sum',sums); progSnap();
@@ -1622,7 +2005,7 @@ function refreshProgress(){
 function lastLearned(){let n=0;for(const k in numEl){const e=numEl[k];if(e&&e.dataset.st&&+k>n)n=+k}return n}
 function paintLastBtn(){
   const b=$('lastBtn'); if(!b) return; const n=verses.length?lastLearned():0, el=n?$('a'+n):null;
-  if(!el||!$('ls').hidden){b.hidden=true;return}
+  if(!el||!$('ls').hidden||!$('testCard').hidden){b.hidden=true;return} // jamais par-dessus la carte de test
   const r=el.getBoundingClientRect(), barH=$('bar').offsetHeight, above=r.bottom<70;
   b.hidden=r.bottom>=70&&r.top<=window.innerHeight-barH-20;
   b.querySelector('i').textContent=above?'↑':'↓'; b.querySelector('span').textContent='Verset '+n;
@@ -1630,7 +2013,11 @@ function paintLastBtn(){
 }
 $('lastBtn').onclick=()=>{const el=$('a'+lastLearned());if(el)el.scrollIntoView({block:'center',behavior:'smooth'})};
 {let lbRaf=0;const lb=()=>{if(lbRaf)return;lbRaf=requestAnimationFrame(()=>{lbRaf=0;paintLastBtn()})};window.addEventListener('scroll',lb,{passive:true});window.addEventListener('resize',lb)}
-function dueText(p){if(p.status!=='mastered')return '';const d=Math.round((p.due-today())/DAY);return d<=0?'À réviser aujourd’hui':(d===1?'Révision demain':'Révision dans '+d+' jours')}
+function dueText(p){const k=HKE.unitKey({s:surah,a:p.a,b:p.b}),st=engState(),u=st.units[k];
+  if(HKE.openDiffs(st).some(d=>d.unit===k))return 'À retravailler';
+  if(!u||!u.due||u.level<1)return p.status==='mastered'?'Déclaré, pas encore vérifié seul':'';
+  return dueTxt(u.due)}
+function dueTxt(day){const d=HKE.diffDays(todayDay(),day);return d<=0?'À réviser aujourd’hui':(d===1?'Révision demain':'Révision dans '+d+' jours')}
 function surahInfo(id,sums){
   const c=CHAPTERS[id-1], s=sums[id]||{}, man=smanual[id];
   let mv=Math.min(s.mv||0,c.verses_count), st=mv>=c.verses_count?'m':((s.any||mv)?'l':'');
@@ -1692,17 +2079,10 @@ function renderProgress(c){
   if(progTab==='all') renderAll();
   $('progTitle').textContent='Ma progression';
   $('gridLbl').textContent='Carte des '+verses.length+' versets';
-  const mv=Object.values(c.vs).filter(s=>s==='m').length, due=parts.filter(isDue);
-  $('stVerses').textContent=mv; $('stPct').textContent=c.pct+' %'; $('stDue').textContent=due.length; $('meter').style.width=c.pct+'%';
-  const dl=$('dueList'); dl.innerHTML='';
-  if(!due.length) dl.innerHTML='<p class="empty">Rien à réviser aujourd’hui dans cette sourate. Les morceaux réussis en mode Test reviennent ici après 1, 3, 7, 15 puis 30 jours.</p>';
-  for(const p of due){
-    const row=document.createElement('div'); row.className='review';
-    const b=document.createElement('b'); b.textContent=rangeLabel(p);
-    const t=document.createElement('button'); t.className='small-btn'; t.textContent='Tester';
-    t.onclick=()=>{closeSheets();setSel(p.a,p.b);scrollToWord(p.a);setMode('test');testStart()};
-    row.append(b,t); dl.appendChild(row);
-  }
+  const mv=Object.values(c.vs).filter(s=>s==='m').length, due=HKE.reviewCount(engState(),todayDay());
+  $('stVerses').textContent=mv; $('stPct').textContent=c.pct+' %'; $('stDue').textContent=due; $('meter').style.width=c.pct+'%';
+  renderDueList();
+  try{$('levels').innerHTML=levelsHTML()}catch(e){$('levels').innerHTML=''}
   const g=$('grid'); g.innerHTML=''; g.classList.toggle('marking',marking);
   for(const v of verses){
     const cell=document.createElement('button'); cell.className='cell'; cell.textContent=fmtN(v.n);
@@ -1726,6 +2106,9 @@ function renderProgress(c){
     nm.querySelector('b').textContent=(i+1)+'. '+rangeLabel(p);
     nm.querySelector('small').textContent=rangeText(p);
     nm.querySelector('.due').textContent=dueText(p);
+    const mid=document.createElement('button'); mid.className='small-btn mid'; mid.textContent='Départ au milieu'; mid.title='Réciter seul à partir du milieu du morceau';
+    mid.onclick=()=>{const ws=wordsIn(p);if(ws.length<4)return;const m=ws[Math.floor(ws.length/2)];const r={a:{v:m.v,p:m.p},b:p.b};closeSheets();setSel(r.a,r.b);scrollToWord(r.a);setMode('solo');soloStart({r})};
+    setTimeout(()=>{if(row.isConnected&&wordsIn(p).length>=4)row.appendChild(mid)},0);
     nm.onclick=()=>{setSel(p.a,p.b);closeSheets();scrollToWord(p.a)};
     const st=document.createElement('button'); st.className='st'; st.dataset.st=p.status; st.textContent=ST_LABEL[p.status];
     st.onclick=()=>{setStatus(p,p.status==='new'?'learning':p.status==='learning'?'mastered':'new');renderProgress();updateBar()};
@@ -1743,7 +2126,9 @@ $('markBtn').onclick=()=>{
 
 /* Sauvegarde (toutes les sourates) */
 function backupCode(){
-  const data={v:2,settings:Object.assign({},settings,{reps:settings.reps===Infinity?'inf':settings.reps}),reciterId,days:LS.get('hk.days',{}),sm:smanual,s:{}};
+  const data={v:2,settings:Object.assign({},settings,{reps:settings.reps===Infinity?'inf':settings.reps}),reciterId,days:LS.get('hk.days',{}),sm:smanual,s:{},
+    // moteur : évaluations, anciennes échéances, passages similaires (une ancienne version de l'app ignore ces champs)
+    att:LS.get('hk.att',[]).filter(e=>HKE.isEval(e)),base:LS.get('hk.base',{}),mut:LS.get('hk.mut',[])};
   for(let i=1;i<=114;i++){const p=LS.get('hk.parts.'+i),m=LS.get('hk.manual.'+i),b=LS.get('hk.bm.'+i);if(p||m||b)data.s[i]={p,m,b}}
   return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
 }
@@ -1760,6 +2145,11 @@ $('doRestore').onclick=()=>{
     if(d.v===2&&d.s){for(const i in d.s){const x=d.s[i];if(x.p)LS.set('hk.parts.'+i,x.p);if(x.m)LS.set('hk.manual.'+i,x.m);if(x.b)LS.set('hk.bm.'+i,x.b)}if(d.days)LS.set('hk.days',d.days);if(d.sm){smanual=d.sm;LS.set('hk.smanual',smanual)}}
     else if(Array.isArray(d.parts)){LS.set('hk.parts.18',d.parts);if(d.manual)LS.set('hk.manual.18',d.manual)}
     else throw 0;
+    // fusion avec le journal local (rien ne se perd) ; une sauvegarde d'avant garde ses échéances via la base
+    if(Array.isArray(d.att)) LS.set('hk.att',HKE.mergeAttempts(LS.get('hk.att',[]),d.att));
+    {const base=Object.assign({},LS.get('hk.base',{}),d.base||{});if(d.v===2&&d.s)for(const i in d.s)HKE.baseFromParts(+i,d.s[i].p,base,'sauvegarde');else if(Array.isArray(d.parts))HKE.baseFromParts(18,d.parts,base,'sauvegarde');LS.set('hk.base',base)}
+    if(Array.isArray(d.mut)) LS.set('hk.mut',HKE.mergeById(LS.get('hk.mut',[]),d.mut,false));
+    engReset();
     if(d.settings){settings=Object.assign(settings,d.settings);if(settings.reps==='inf')settings.reps=Infinity}
     loadProgress(); applySettings(); renderText(); renderProgress(); updateBar();
     $('restoreBox').hidden=true; $('restoreTxt').value=''; $('backupMsg').textContent='Progression restaurée.';
@@ -1767,7 +2157,7 @@ $('doRestore').onclick=()=>{
 };
 
 /* ---------- Panneaux ---------- */
-function openSheet(id){closeSheets();if(id==='setSheet'){renderFonts();renderSync($('syncBox'))}if(id==='progSheet'){showTab(progTab);renderProgress()}if(id==='surahSheet')renderSurahs();if(id==='lesSheet')renderSections();$(id).hidden=false}
+function openSheet(id){closeSheets();if(id==='setSheet'){renderFonts();renderSync($('syncBox'))}if(id==='progSheet'){showTab(progTab);renderProgress()}if(id==='surahSheet')renderSurahs();if(id==='lesSheet')renderSections();if(id==='sessSheet')renderSess();if(id==='mutSheet')renderMut();$(id).hidden=false}
 function closeSheets(){document.querySelectorAll('.sheet').forEach(s=>{s.hidden=true;s.querySelector('.sheet-in').style.transform=''})}
 $('setBtn').onclick=()=>openSheet('setSheet');
 $('progBtn').onclick=()=>openSheet('progSheet');
@@ -1909,13 +2299,15 @@ function applySettings(){
   applyTheme();
   opts('optDigits',['arabic','latin'],settings.digits,v=>v==='arabic'?'١\u200E ٢\u200E ٣\u200E (arabes)':'1 2 3 (latins)',v=>{settings.digits=v;applySettings();if(verses.length)renderText()});
   opts('optGoal',GOALS,settings.goal,v=>String(v),v=>{settings.goal=v;applySettings();paintToday()});
+  opts('optSched',['ref','adapt'],settings.sched==='adapt'?'adapt':'ref',v=>v==='ref'?'Grille de référence':'Adaptatif (expérimental)',v=>{settings.sched=v;engReset();engApplyParts();applySettings();if(verses.length)refreshProgress()});
+  $('schedNote').textContent=settings.sched==='adapt'?'Expérimental : l’intervalle de la grille est ajusté selon tes réussites sans aide après délai, le retard réel, les aides et les échecs récents (entre ×0,5 et ×1,5). Désactivable à tout moment : ton historique ne change pas.':'Après chaque réussite sans aide, la prochaine révision a lieu 1, 3, 7, 15, 30 puis 60 jours plus tard. Un seul passage de niveau par jour.';
   $('tjToggle').setAttribute('aria-pressed',!!settings.tj); $('trToggle').setAttribute('aria-pressed',!!settings.tr);
   $('trSelect').hidden=!settings.tr;
   applyFont(); if(!$('setSheet').hidden) renderFonts();
   document.body.classList.remove('d-full','d-letters','d-hidden','d-step'); document.body.classList.add('d-'+settings.display);
   saveSettings(); updateBar();
 }
-function setMode(m){if(settings.mode!==m){stopRun(true);$('testCard').hidden=true;document.body.classList.remove('testing')}settings.mode=m;applySettings()}
+function setMode(m){if(settings.mode!==m){stopRun(true);$('testCard').hidden=true;document.body.classList.remove('testing','solo');clearHints();solo=null;pickErr=null}settings.mode=m;applySettings()}
 $('sizeDown').onclick=()=>{settings.size=Math.max(0,settings.size-1);applySettings()};
 $('sizeUp').onclick=()=>{settings.size=Math.min(SIZES.length-1,settings.size+1);applySettings()};
 $('tjToggle').onclick=async()=>{
@@ -2071,10 +2463,18 @@ function scrollToWord(pt){const el=wordEl[key(pt.v,pt.p)];if(el)setTimeout(()=>e
 function paintBookmark(){document.querySelectorAll('.num.bm').forEach(x=>x.classList.remove('bm'));if(bookmark>1&&numEl[bookmark])numEl[bookmark].classList.add('bm')}
 
 /* ---------- Modes ---------- */
-function startChain(){
+function nextWordPt(pt){const vi=verses.findIndex(x=>x.n===pt.v);if(vi<0)return null;const v=verses[vi],i=v.w.findIndex(w=>w.p===pt.p);if(i>=0&&i<v.w.length-1)return{v:v.n,p:v.w[i+1].p};const nv=verses[vi+1];return nv?{v:nv.n,p:nv.w[0].p}:null}
+function startChain(choice){
   const ps=parts.filter(p=>p.on!==false);
   if(ps.length<2){setInfo('Coche au moins 2 morceaux','Ouvre « Ma progression » → Mes morceaux');openSheet('progSheet');return}
-  startRun(ps.map((p,i)=>({a:ps[0].a,b:ps[i].b})),settings.reps,'chain');
+  const plan=HKE.chainPlan(ps,nextWordPt,choice||'only');
+  if(plan.hasGaps&&!choice){
+    // des morceaux éloignés : on demande, au lieu d'inclure en silence les versets intermédiaires
+    testCard('<div><b>Tes morceaux cochés ne se suivent pas.</b> Que veux-tu enchaîner ?</div><div class="btns"><button class="btn" id="cgGaps">Inclure les intervalles</button><button class="btn primary" id="cgOnly">Morceaux sélectionnés seulement</button></div><p class="note">« Seulement » enchaîne chaque bloc séparément, sans relier des passages éloignés.</p>');
+    const go=c=>{$('testCard').hidden=true;layout();startChain(c)};
+    $('cgGaps').onclick=()=>go('gaps'); $('cgOnly').onclick=()=>go('only'); return;
+  }
+  startRun(plan.steps,settings.reps,'chain');
 }
 function startRead(whole){
   const r=whole?null:curRange(), startV=whole?verses[0].n:(r?r.a.v:bookmark);
@@ -2087,8 +2487,8 @@ function startRead(whole){
 /* Test + enregistrement de la voix */
 let recorder=null, recChunks=[], myUrl=null;
 function revealRange(r,on){wordsIn(r).forEach(w=>wordEl[w.k].classList.toggle('reveal',on))}
-function testCard(html){$('testIn').innerHTML=html;$('testCard').hidden=false;layout()}
-function endTest(r){revealRange(r,false);document.body.classList.remove('testing');$('testCard').hidden=true;stopRec(true);myAudio.pause();layout();updateBar()}
+function testCard(html){$('testIn').innerHTML=html;$('testCard').hidden=false;$('lastBtn').hidden=true;layout()}
+function endTest(r){revealRange(r,false);document.body.classList.remove('testing');$('testCard').hidden=true;stopRec(true);myAudio.pause();layout();updateBar();paintLastBtn()}
 async function startRec(onStop){
   if(!navigator.mediaDevices||!window.MediaRecorder){setInfo('Enregistrement impossible sur cet appareil');return false}
   try{
@@ -2108,7 +2508,15 @@ function testStart(){
   const r=curRange(); if(!r||!sel.b){setInfo('Choisis d’abord un passage','Touche le premier puis le dernier mot');return}
   if(myUrl){URL.revokeObjectURL(myUrl);myUrl=null}
   document.body.classList.add('testing'); revealRange(r,false);
-  const first=wordsIn(r).slice(0,2);
+  const ws=wordsIn(r);
+  if(ws.length<=2){
+    // passage très court : on fait entendre ce qui précède, jamais les mots demandés
+    const i=allWords.findIndex(w=>w.k===ws[0].k), prev=allWords.slice(Math.max(0,i-2),i);
+    if(!prev.length){testCard('<div><b>Récite ce passage</b> de mémoire.</div>');yourTurn(r);return}
+    testCard('<div>Écoute ce qui précède, puis <b>récite le passage</b>.</div>');
+    startRun([{a:prev[0],b:prev[prev.length-1]}],1,'test',()=>yourTurn(r),'Écoute de ce qui précède');return;
+  }
+  const first=ws.slice(0,2);
   testCard('<div>Écoute le début, puis <b>récite la suite</b>.</div>');
   startRun([{a:first[0],b:first[first.length-1]}],1,'test',()=>yourTurn(r),'Écoute du début');
 }
@@ -2132,16 +2540,19 @@ function check(r){
     const mine=myUrl?'<button class="link" id="tMine">▶ Réécouter ma voix</button>':'';
     testCard('<div>Alors, c’était juste ?</div><div class="btns"><button class="btn ok" id="tOk">Juste ✓</button><button class="btn" id="tKo">À revoir</button></div>'+mine);
     if(myUrl) $('tMine').onclick=playMine;
-    $('tOk').onclick=()=>{const p=verdict(r,true);testCard('<div><b>Bravo !</b> '+dueText(p)+'.</div><div class="btns"><button class="btn" id="tAgain">Refaire</button><button class="btn primary" id="tEnd">Terminer</button></div>');bindEnd(r)};
-    $('tKo').onclick=()=>{verdict(r,false);testCard('<div>Pas de souci, ce morceau passe <b>en cours</b>. Repasse-le en mode Répéter.</div><div class="btns"><button class="btn" id="tAgain">Refaire</button><button class="btn primary" id="tEnd">Terminer</button></div>');bindEnd(r)};
+    const after='<div class="btns"><button class="btn primary" id="tSolo">Je récite seul</button><button class="btn" id="tAgain">Refaire</button><button class="btn ghost" id="tEnd">Terminer</button></div>';
+    $('tOk').onclick=()=>{verdict(r,true);testCard('<div><b>Bien !</b> C’était un entraînement guidé : le début t’a été donné. Pour valider ce passage, récite-le seul.</div>'+after);bindEnd(r)};
+    $('tKo').onclick=()=>{verdict(r,false);testCard('<div>Continue à t’entraîner (mode Répéter), puis récite-le seul quand tu te sens prêt.</div>'+after);bindEnd(r)};
   },'Vérification');
 }
-function bindEnd(r){$('tAgain').onclick=()=>testStart();$('tEnd').onclick=()=>endTest(r);updateBar()}
+function bindEnd(r){$('tAgain').onclick=()=>testStart();$('tEnd').onclick=()=>endTest(r);if($('tSolo'))$('tSolo').onclick=()=>{endTest(r);setSel(r.a,r.b);setMode('solo');soloStart({r})};updateBar()}
 
 $('playBtn').onclick=()=>{
+  if(solo&&!solo.done){setInfo('Tentative en cours','Touche « J’ai terminé » ou « Arrêter »');return}
   if(run&&run.blocked){setPlayIcon(true);playStep();return}
   if(run&&run.paused){resumeRun();return}
   if(run){pauseRun();return}
+  if(settings.mode==='solo') return soloStart(); // réciter seul ne demande pas l'audio (marche aussi hors ligne)
   if(!timing){setInfo('La récitation charge encore…');return}
   if(settings.mode==='chain') return startChain();
   if(settings.mode==='test') return testStart();
@@ -2929,6 +3340,10 @@ async function sbRest(method,q,body,retry){
 const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 // fusion quand les deux appareils ont modifié la même donnée sans se synchroniser : on ne perd jamais de progrès
 function syncMerge(k,loc,rem,locNewer){
+  // journal de tentatives : union par identifiant, ordre déterministe (aucun doublon, aucun échec perdu)
+  if(k==='hk.att') return HKE.mergeAttempts(Array.isArray(loc)?loc:[],Array.isArray(rem)?rem:[]);
+  // morceaux et passages similaires (listes) : union par identifiant au lieu de « le dernier appareil gagne »
+  if((/^hk\.parts\.\d+$/.test(k)||k==='hk.mut')&&Array.isArray(loc)&&Array.isArray(rem)) return HKE.mergeById(loc,rem,locNewer);
   if(!isObj(loc)||!isObj(rem)) return locNewer?loc:rem;
   const o=Object.assign({},locNewer?rem:loc,locNewer?loc:rem);
   if(k==='hk.vstart'){for(const x in rem)if(loc[x]&&rem[x])o[x]=loc[x]<rem[x]?loc[x]:rem[x]} // garder le premier jour connu
@@ -2936,7 +3351,7 @@ function syncMerge(k,loc,rem,locNewer){
   else if(k==='hk.slast'){for(const x in rem)if(loc[x])o[x]=loc[x]>rem[x]?loc[x]:rem[x]}
   else if(k==='hk.diff'){for(const x in rem)if(Array.isArray(loc[x])&&Array.isArray(rem[x]))o[x]=(loc[x][0]||0)>=(rem[x][0]||0)?loc[x]:rem[x]}
   else if(k==='hk.words'){for(const x in rem)if(loc[x]&&rem[x])o[x]=((loc[x].ok||0)+(loc[x].ko||0))>=((rem[x].ok||0)+(rem[x].ko||0))?loc[x]:rem[x]}
-  else if(k==='hk.sum'||k==='hk.learnLog'||k==='hk.diffh'||/^hk\.(manual|parts|bm)\.\d+$/.test(k)||k==='hk.smanual'){/* union, la version la plus récente gagne en cas de conflit */}
+  else if(k==='hk.sum'||k==='hk.base'||k==='hk.learnLog'||k==='hk.diffh'||/^hk\.(manual|parts|bm)\.\d+$/.test(k)||k==='hk.smanual'){/* union, la version la plus récente gagne en cas de conflit */}
   else return locNewer?loc:rem;
   return o;
 }
@@ -3052,7 +3467,7 @@ document.addEventListener('visibilitychange',()=>{if(!lsRaw('hk.auth',null))retu
 window.addEventListener('online',()=>{if(lsRaw('hk.auth',null))syncNow()});
 
 // ===== Avis des testeurs : message WhatsApp pré-rempli (la personne choisit à qui l'envoyer) =====
-const APP_V='v73';
+const APP_V='v74';
 function deviceInfo(){
   const ua=navigator.userAgent; let d='appareil inconnu';
   const ios=ua.match(/OS (\d+)_(\d+)/), and=ua.match(/Android ([\d.]+)/);
