@@ -1,7 +1,7 @@
 // Service worker : garde l'app, le texte, le minutage et les polices pour un usage hors connexion.
 // L'audio téléchargé est stocké à part (IndexedDB) par la page elle-même.
-const VERSION = 'kahf-v73';
-const SHELL = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
+const VERSION = 'kahf-v74';
+const SHELL = ['./', './index.html', './engine.js', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
